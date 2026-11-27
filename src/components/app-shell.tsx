@@ -502,7 +502,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }
         }}
         title="Invite a teammate"
-        description="They get an email invite to this demo workspace."
+        description="Generate a demo invite link to preview the flow. This will not send an email."
       >
         <form
           className="flex flex-col gap-4"
@@ -516,8 +516,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             setInviteError(null);
             setInviteLink(`https://app.example.com/join?email=${encodeURIComponent(email)}&workspace=dawnform`);
             pushToast({
-              title: "Invite sent",
-              description: `${email} will receive an invite from Dawnform.`,
+              title: "Demo invite link generated",
+              description: `Preview link for ${email} — no email was sent.`,
               variant: "success",
             });
           }}
@@ -545,7 +545,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : null}
           {inviteLink ? (
             <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface-secondary/60 p-3">
-              <p className="text-xs font-medium text-muted">Invite link</p>
+              <p className="text-xs font-medium text-muted">Demo invite link</p>
               <div className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 truncate text-xs">{inviteLink}</code>
                 <Button
@@ -568,7 +568,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Button>
             <Button type="submit" variant="primary">
               <MailPlus className="size-4" />
-              Send invite
+              Generate demo link
             </Button>
           </div>
         </form>

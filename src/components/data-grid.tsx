@@ -183,7 +183,7 @@ export function DataGrid() {
         size: 260,
         cell: ({ row }) => (
           <div className="flex items-center gap-2.5">
-            <PersonAvatar person={{ ...row.original, hue: "" }} />
+            <PersonAvatar person={{ initials: row.original.initials }} />
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-medium">{row.original.name}</p>
               <p className="truncate text-xs text-muted">{row.original.email}</p>

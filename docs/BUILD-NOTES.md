@@ -92,9 +92,11 @@ console errors, alongside `mailtest`, `gridtest`, `cmdtest` and `sheettest`.
 
 | Command | What it checks |
 |---|---|
-| `npm run build` | TypeScript build + Vite production bundle |
-| `npm run lint` | oxlint over `src` and `scripts` |
-| `npm run qa` | jsdom route render, axe-core accessibility, keyboard and interaction checks, contrast audit |
+| `npm run verify` | `npm run build` + lint + strict browserless QA |
+| `npm run build` | TypeScript build + Vite app bundle + reusable component library/types/CSS |
+| `npm run lint` | oxlint over `src` and `scripts` (0 errors; current warnings are noted in `AUDIT-STATUS.md`) |
+| `npm run qa` | jsdom route render, axe-core accessibility, keyboard and interaction checks, contrast audit (21 routes, 38 behavior checks) |
+| `npm run test:e2e` | Real-browser keyboard, focus, interaction, and responsive smoke checks; install Playwright Chromium first |
 | `node scripts/mailtest.mjs` | Mail flows (Playwright) |
 | `node scripts/chattest.mjs` | Chat flows (Playwright) |
 | `node scripts/gridtest.mjs` | DataGrid sorting, selection, virtualization (Playwright) |

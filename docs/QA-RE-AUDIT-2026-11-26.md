@@ -1,4 +1,8 @@
-# Post-fix re-audit — scorecard vs. the 5.2/10 baseline
+# Historical post-fix re-audit snapshot — scorecard vs. the 5.2/10 baseline
+
+> **Historical snapshot (26 November 2026), not the current open-issues list.** Its score, branch, and
+> browserless verification describe that audit's tree. For current pass/fail status and open
+> verification items, see [`AUDIT-STATUS.md`](./AUDIT-STATUS.md).
 
 **Re-audited:** 26 November 2026 · branch `arena/d1a20b4b-heroui-rebuild`
 **Auditor:** Arena Agent Mode, QA / UX specialist

@@ -271,6 +271,23 @@ await withRoute("/", async () => {
   void dangling;
   const tiles = qa('[role="tabpanel"]').flatMap((p) => [...p.querySelectorAll(".tabular-nums")]).slice(0, 12).map((n) => n.textContent);
   check("dashboard tiles render numeric values", tiles.some((v) => /\$|\d/.test(v ?? "")), tiles.join(" | ").slice(0, 80));
+
+  const invite = qa("button").find((button) => button.textContent?.trim() === "Invite");
+  if (invite) {
+    click(invite);
+    await settle(4);
+    const dialog = q('[role="dialog"]');
+    check("dashboard Invite opens a labelled sheet", !!dialog && /Invite a teammate/.test(dialog.textContent ?? ""));
+    const email = q("#invite-email");
+    if (email) {
+      type(email, "avery@example.com");
+      const submit = qa("button").find((button) => button.textContent?.includes("Generate demo link"));
+      if (submit) click(submit);
+      await settle(4);
+      check("dashboard invite generates a demo link", text().includes("Demo invite link"));
+      check("dashboard invite clarifies no email is sent", /will not send an email|no email was sent/i.test(text()));
+    } else check("dashboard invite form exposes an email field", false);
+  } else check("dashboard Invite control exists", false);
 });
 
 // W3/C8 — analytics range is a radiogroup and actually changes the KPIs.

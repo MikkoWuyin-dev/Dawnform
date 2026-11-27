@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-npm install
+npm ci            # clean, lockfile-exact dependency install
 npm run dev       # http://localhost:5173
 ```
 
@@ -12,13 +12,19 @@ Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 ## Before opening a pull request
 
 ```bash
-npm run build     # tsc -b && vite build
-npm run qa        # token cascade + jsdom render + axe, strict
-npm run lint      # oxlint
+npm run verify    # build app + library, lint, browserless QA
+npx playwright install chromium # one-time browser download
+npm run test:e2e  # real-browser regressions
 ```
 
-`npm run qa` must stay green: 0 failures, 21 testable routes, 35 interaction outcomes, axe clean.
+`npm run verify` must exit 0: build succeeds, lint has 0 errors (warnings are currently reported),
+and QA passes with 0 failures across 21 routes, 38 behavior outcomes, and axe checks. Run the E2E
+suite too; it needs the Playwright-pinned Chromium browser. On Ubuntu CI, install it with
+`npx playwright install --with-deps chromium`. GitHub Actions runs these gates on pull requests and
+pushes to `main`.
 If you add or change a route, add it to `src/qa-entry.tsx` and to the route table in `README.md`.
+Shared interactive components must follow [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md), including
+keyboard parity, accessible naming, semantic state, and focus-management regressions.
 If you change fixture content, update the assertions in `scripts/*.mjs` that encode it rather than
 leaving stale strings behind.
 

@@ -284,16 +284,12 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                       {group === "People" && query ? (
                         <PersonAvatar
                           person={{
-                            id: item.id,
                             initials: item.label
                               .split(" ")
                               .map((p) => p[0])
                               .join("")
                               .slice(0, 2)
                               .toUpperCase(),
-                            name: item.label,
-                            email: "",
-                            hue: "",
                           }}
                         />
                       ) : (

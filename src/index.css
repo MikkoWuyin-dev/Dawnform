@@ -11,8 +11,8 @@
 .dawnform-mark-mono {
   display: inline-block;
   background-color: currentColor;
-  -webkit-mask: url("/dawnform-mark-mono.svg") center / contain no-repeat;
-  mask: url("/dawnform-mark-mono.svg") center / contain no-repeat;
+  -webkit-mask: url("./assets/dawnform-mark-mono.svg") center / contain no-repeat;
+  mask: url("./assets/dawnform-mark-mono.svg") center / contain no-repeat;
 }
 
 /*
