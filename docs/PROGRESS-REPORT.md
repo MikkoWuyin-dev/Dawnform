@@ -1,4 +1,8 @@
-# Dawnform — Progress Report
+# Dawnform — Historical Progress Report
+
+> **Historical build log, not a current status report.** Some gaps and QA totals below were true at
+> the time of each dated section and have since changed. See [`AUDIT-STATUS.md`](./AUDIT-STATUS.md)
+> for current verification and remaining items.
 
 **Date:** 25 November 2026 · **Updated:** 27 November 2026 (Dawnform rebrand, see the last section) · **Scope:** an independent open-source workspace kit built on the HeroUI v3 OSS library
 **Status:** Dashboard suite complete and verified · advanced items (DataGrid, charts, Command, Sheet, skins) delivered as original code · **Mail complete and verified** · **Chat complete and verified** · all actionable follow-ups closed
@@ -150,7 +154,7 @@ The useful part of the log — each of these was caught by testing, not by readi
 
 ---
 
-## 5. Honest gaps
+## 5. Gaps recorded at the time (historical)
 
 - **Invite** and the dashboard's **Filter / Sort / Columns** buttons are still visual-only. The
   working equivalents live in the DataGrid at `/employees` (the dashboard header now links there).

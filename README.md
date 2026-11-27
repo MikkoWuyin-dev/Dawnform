@@ -318,8 +318,10 @@ Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-
   the storage key.
 - **Four charts are structural** (Radar, Radial, Scatter, Treemap) and deliberately do not respond
   to the range tabs; the time-series and volume charts do.
-- **Responsive geometry has not been re-measured** since the fix waves because the audit sandbox had
-  no Chromium. The scorecard holds that dimension at 4.0 and lists it as the remaining release gate.
+- **Responsive coverage is partial:** the real-browser suite now passes horizontal-overflow checks
+  for `/`, `/analytics`, and `/employees` at desktop and 390 px. The historical 360 px dashboard
+  reproduction, full mobile clipping, 200% zoom, and visual focus-ring checks remain open; see
+  [`docs/AUDIT-STATUS.md`](docs/AUDIT-STATUS.md).
 - The dashboard's Invite action generates a preview-only demo link; it does not send email or
   persist invitations. The employee panel's search, sort, and column visibility operate on the
   displayed rows.
@@ -337,8 +339,9 @@ The mark is derived from artwork by [SVG Repo](https://www.svgrepo.com) under th
 
 ## Documentation
 
-- [`docs/PROGRESS-REPORT.md`](docs/PROGRESS-REPORT.md) — what was built, how it was verified, and
-  every bug found along the way
+- [`docs/PROGRESS-REPORT.md`](docs/PROGRESS-REPORT.md) — historical build log and fix history
+- [`docs/COMPONENTS.md`](docs/COMPONENTS.md) — component API, props, states, and examples
+- [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) — shared accessibility contracts and verification
 - [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md) — build notes: capability map, stack and verification
 - [`docs/AUDIT-STATUS.md`](docs/AUDIT-STATUS.md) — current verification status and open browser checks
 - [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) — historical post-fix scorecard snapshot

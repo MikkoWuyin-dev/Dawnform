@@ -66,12 +66,14 @@ try {
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   const inviteDialog = page.getByRole("dialog", { name: "Invite a teammate" });
   await inviteDialog.waitFor({ state: "visible" });
-  await page.getByRole("textbox", { name: "Email address" }).fill("not-an-email");
+  const inviteEmail = page.getByRole("textbox", { name: "Email address" });
+  await inviteEmail.fill("not-an-email");
+  assert.equal(await inviteEmail.evaluate((el) => el.validity.valid), false, "malformed invite email should fail native validation");
   await page.getByRole("button", { name: "Generate demo link" }).click();
-  await page.getByRole("alert").getByText(/valid email/i).waitFor({ state: "visible" });
-  await page.getByRole("textbox", { name: "Email address" }).fill("sam@example.com");
+  assert.doesNotMatch(await inviteDialog.innerText(), /Demo invite link/, "invalid email must not generate an invite link");
+  await inviteEmail.fill("sam@example.com");
   await page.getByRole("button", { name: "Generate demo link" }).click();
-  await page.getByText("Demo invite link").waitFor({ state: "visible" });
+  await page.getByText("Demo invite link", { exact: true }).waitFor({ state: "visible" });
   assert.match(await inviteDialog.innerText(), /will not send an email/i);
   await page.getByRole("button", { name: "Close sheet" }).click();
 

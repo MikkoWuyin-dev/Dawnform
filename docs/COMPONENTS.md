@@ -6,7 +6,9 @@ copy-ready examples. Pages and fixture-bound application flows are intentionally
 
 ## Install, build, and import
 
-The package is available from this repository; **it is not yet published to npm**.
+The package is available from this repository; **it is not yet published to npm**. Installing from
+GitHub runs the package's `prepare` script, which builds the library artifacts before npm installs
+its exports.
 
 ```bash
 npm install github:MikkoWuyin-dev/Dawnform
