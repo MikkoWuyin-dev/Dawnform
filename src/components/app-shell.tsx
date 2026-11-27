@@ -16,6 +16,8 @@ import {
   Menu,
   Moon,
   MessagesSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Plus,
   Mail as MailIcon,
@@ -119,28 +121,40 @@ function NavSection({
   items,
   onNavigate,
   mailUnread = 0,
+  collapsed = false,
 }: {
   label?: string;
   items: NavItem[];
   onNavigate?: () => void;
   mailUnread?: number;
+  collapsed?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted">
+        <p
+          className={
+            collapsed
+              ? "sr-only"
+              : "px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted"
+          }
+        >
           {label}
         </p>
       )}
-      {items.map(({ to, label: itemLabel, icon: Icon, badge }) => (
+      {items.map(({ to, label: itemLabel, icon: Icon, badge }) => {
+        const showUnread = badge === "mail" && mailUnread > 0;
+        return (
         <NavLink
           key={to}
           to={to}
           end={to === "/"}
           onClick={onNavigate}
+          title={collapsed ? itemLabel : undefined}
           className={({ isActive }) =>
             [
-              "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
+              "group flex items-center rounded-xl text-sm transition-colors",
+              collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-3 py-2",
               isActive
                 ? "bg-surface-secondary font-medium text-foreground"
                 : "text-muted hover:bg-surface-secondary/60 hover:text-foreground",
@@ -149,9 +163,19 @@ function NavSection({
         >
           {({ isActive }) => (
             <>
-              <Icon className={isActive ? "size-4 text-accent-text" : "size-4"} strokeWidth={1.9} />
-              <span className="truncate">{itemLabel}</span>
-              {badge === "mail" && mailUnread > 0 && (
+              <span className="relative flex size-4 shrink-0 items-center justify-center">
+                <Icon className={isActive ? "size-4 text-accent-text" : "size-4"} strokeWidth={1.9} />
+                {collapsed && showUnread && (
+                  <span
+                    data-testid="mail-unread-badge"
+                    className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-xs font-semibold leading-none tabular-nums text-accent-soft-foreground"
+                  >
+                    {mailUnread}
+                  </span>
+                )}
+              </span>
+              <span className={collapsed ? "sr-only" : "truncate"}>{itemLabel}</span>
+              {!collapsed && showUnread && (
                 <span
                   data-testid="mail-unread-badge"
                   className="ml-auto rounded-full bg-accent-soft px-1.5 py-0.5 text-xs font-semibold tabular-nums text-accent-soft-foreground"
@@ -162,19 +186,22 @@ function NavSection({
             </>
           )}
         </NavLink>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-function Brand() {
+function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 px-1">
+    <div className={collapsed ? "flex items-center justify-center px-0" : "flex items-center gap-2.5 px-1"}>
       <DawnformMark className="size-9 shrink-0" />
-      <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-semibold tracking-tight">Dawnform</p>
-        <p className="text-xs text-muted">Workspace</p>
-      </div>
+      {!collapsed && (
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-sm font-semibold tracking-tight">Dawnform</p>
+          <p className="text-xs text-muted">Workspace</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -194,19 +221,21 @@ function SidebarBody({
   hideBrand,
   mailUnread = 0,
   onSignOut,
+  collapsed = false,
 }: {
   onNavigate?: () => void;
   hideBrand?: boolean;
   mailUnread?: number;
   onSignOut?: () => void;
+  collapsed?: boolean;
 }) {
   return (
-    <div className="flex h-full min-h-0 flex-col gap-6 p-4">
-      {!hideBrand && <Brand />}
+    <div className={collapsed ? "flex h-full min-h-0 flex-col gap-6 p-2" : "flex h-full min-h-0 flex-col gap-6 p-4"}>
+      {!hideBrand && <Brand collapsed={collapsed} />}
       <nav className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1">
-        <NavSection items={primaryNav} onNavigate={onNavigate} mailUnread={mailUnread} />
-        <NavSection label="Insights" items={insightNav} onNavigate={onNavigate} />
-        <NavSection label="Account" items={accountNav} onNavigate={onNavigate} />
+        <NavSection items={primaryNav} onNavigate={onNavigate} mailUnread={mailUnread} collapsed={collapsed} />
+        <NavSection label="Insights" items={insightNav} onNavigate={onNavigate} collapsed={collapsed} />
+        <NavSection label="Account" items={accountNav} onNavigate={onNavigate} collapsed={collapsed} />
       </nav>
       <div className="mt-auto flex shrink-0 flex-col gap-3">
         <Separator />
@@ -216,10 +245,16 @@ function SidebarBody({
             onSignOut?.();
             onNavigate?.();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-secondary/60 hover:text-foreground"
+          title={collapsed ? "Log out" : undefined}
+          aria-label={collapsed ? "Log out" : undefined}
+          className={
+            collapsed
+              ? "flex items-center justify-center rounded-xl px-2 py-2 text-sm text-muted transition-colors hover:bg-surface-secondary/60 hover:text-foreground"
+              : "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-secondary/60 hover:text-foreground"
+          }
         >
           <LogOut className="size-4" strokeWidth={1.9} />
-          Log out
+          <span className={collapsed ? "sr-only" : undefined}>Log out</span>
         </button>
       </div>
     </div>
@@ -227,6 +262,7 @@ function SidebarBody({
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const SIDEBAR_COLLAPSED_KEY = "dawnform-sidebar-collapsed";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
@@ -234,12 +270,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, toggle } = useTheme();
   const { threads } = useMailState();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState<boolean>(() => {
+    if (typeof localStorage === "undefined") return false;
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [commandOpen, setCommandOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const toggleDesktopSidebar = () => {
+    setDesktopCollapsed((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // ignore quota errors — the in-memory state is still correct for this session
+      }
+      return next;
+    });
+  };
   const mailUnread = unreadInFolder(threads, "inbox");
   const exact = titles[pathname];
   const prefixKey = exact
@@ -279,12 +334,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      {/* desktop sidebar */}
+      {/* desktop sidebar — collapsible between full width and an icons-only rail */}
       <aside
+        id="app-sidebar"
         aria-label="Workspace navigation"
-        className="app-chrome sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border/70 bg-background lg:block"
+        className={`app-chrome sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-border/70 bg-background transition-[width] duration-200 ease-in-out lg:block ${
+          desktopCollapsed ? "w-20" : "w-64"
+        }`}
       >
-        <SidebarBody mailUnread={mailUnread} onSignOut={() => setSignOutOpen(true)} />
+        <SidebarBody mailUnread={mailUnread} onSignOut={() => setSignOutOpen(true)} collapsed={desktopCollapsed} />
       </aside>
 
       {/* mobile drawer — same Sheet primitive as the order panel, so the
@@ -325,6 +383,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onPress={() => setMobileOpen(true)}
             >
               <Menu className="size-4" />
+            </Button>
+            <Button
+              isIconOnly
+              size="sm"
+              variant="ghost"
+              aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!desktopCollapsed}
+              aria-controls="app-sidebar"
+              className="hidden lg:inline-flex"
+              onPress={toggleDesktopSidebar}
+            >
+              {desktopCollapsed ? (
+                <PanelLeftOpen className="size-4" />
+              ) : (
+                <PanelLeftClose className="size-4" />
+              )}
             </Button>
 
             <div className="min-w-0 flex-1">
