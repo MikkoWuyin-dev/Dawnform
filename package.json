@@ -1,18 +1,38 @@
 {
   "name": "dawnform",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Dawnform \u2014 an original open-source workspace UI kit built on HeroUI v3",
   "license": "MIT",
   "type": "module",
+  "main": "./dist/library/index.js",
+  "types": "./dist/types/lib/index.d.ts",
+  "files": ["dist/library", "dist/types", "README.md", "LICENSE"],
+  "exports": {
+    ".": {
+      "types": "./dist/types/lib/index.d.ts",
+      "import": "./dist/library/index.js"
+    },
+    "./styles.css": "./dist/library/styles.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {
+    "@heroui/react": "^3.2.8",
+    "lucide-react": "^1.80.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.0.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run build:lib",
+    "build:lib": "tsc -p tsconfig.lib.json && vite build --config vite.lib.config.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "qa": "node scripts/qaaudit.mjs --strict && node scripts/qadom.mjs --strict",
     "qa:tokens": "node scripts/qaaudit.mjs",
-    "qa:dom": "node scripts/qadom.mjs"
+    "qa:dom": "node scripts/qadom.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "verify": "npm run build && npm run lint && npm run qa"
   },
   "dependencies": {
     "@heroui/react": "^3.2.8",

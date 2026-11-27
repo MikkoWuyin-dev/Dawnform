@@ -316,10 +316,10 @@ function EmployeesTable() {
             <Dropdown.Menu
               aria-label="Toggle columns"
               selectionMode="multiple"
-              selectedKeys={hidden}
+              selectedKeys={(["email", "role", "type"] as DashCol[]).filter((column) => !hidden.includes(column))}
               onSelectionChange={(keys: "all" | Set<React.Key>) => {
-                const next = (keys === "all" ? [] : [...keys]) as DashCol[];
-                setHidden(next);
+                const visible = keys === "all" ? ["email", "role", "type"] : [...keys];
+                setHidden((["email", "role", "type"] as DashCol[]).filter((column) => !visible.includes(column)));
               }}
             >
               <Dropdown.Item id="email" textValue="Email">Email</Dropdown.Item>
@@ -343,7 +343,7 @@ function EmployeesTable() {
             <Table.Body>
               {rows.length === 0 ? (
                 <Table.Row id="empty">
-                  <Table.Cell colSpan={5}>
+                  <Table.Cell colSpan={3 + Number(show("role")) + Number(show("type"))}>
                     <EmptyState
                       title={`No employees match “${query.trim()}”`}
                       description={`${employees.length} people are listed in the team table; the search filters this panel only.`}

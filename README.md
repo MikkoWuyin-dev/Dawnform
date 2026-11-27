@@ -22,15 +22,44 @@ or NextUI Inc.**
 
 ## Quickstart
 
+For a **fresh checkout**, use the lockfile install:
+
 ```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # tsc -b && vite build
-npm run qa       # browserless QA gate: token cascade + jsdom + axe
-npm run lint     # oxlint
+npm ci
+npm run dev # http://localhost:5173
 ```
 
+Before handing off a change, run the same deterministic checks used by CI:
+
+```bash
+npm run verify # production app + library build, lint, browserless QA
+npx playwright install chromium # one-time browser download for local E2E
+npm run test:e2e # real-browser keyboard, interaction, and responsive checks
+```
+
+`npm run verify` is a convenience for `npm run build && npm run lint && npm run qa`. Lint currently
+has known warnings but must have **0 errors**; QA must have 0 failures across 21 routes and 38
+behavior assertions. E2E needs the Chromium version pinned by the installed Playwright package; on
+Ubuntu CI, dependencies are installed with `npx playwright install --with-deps chromium`.
+
 Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
+
+## Reusable component package
+
+Dawnform now has an explicit library entry point at `src/lib/index.ts`, with a generated ESM bundle,
+type declarations, and bundled stylesheet. The first public surface focuses on theme-aware, reusable
+primitives and chart examples; fixture-bound pages and app-specific stateful components are kept out
+of the package API. It is an evolving 0.x API and is **not yet published to npm**. See
+[`docs/COMPONENTS.md`](docs/COMPONENTS.md) for install instructions, exports, examples, peer
+requirements, and API boundaries.
+
+```tsx
+import "dawnform/styles.css";
+import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "dawnform";
+```
+
+`npm run build` now builds both the app and the library; `npm run build:lib` builds only the
+package artifacts under `dist/library` and `dist/types`.
 
 ## Routes
 
@@ -236,17 +265,21 @@ npm run qa          # scripts/qaaudit.mjs (token cascade) + scripts/qadom.mjs (j
 
 `npm run qa` measures WCAG 2.2 AA contrast from the **real CSS cascade** (resolving `var()`,
 `color-mix()` and `@layer`, compositing translucent paints), mounts **all 21 testable routes** in
-jsdom, asserts **35 interaction outcomes** (an action must change state, not just render), and runs
+jsdom, asserts **38 interaction outcomes** (an action must change state, not just render), and runs
 **axe-core per route**. Current result:
 
-- **0 failures** across 21 routes and 35 behaviours
+- **0 failures** across 21 routes and 38 behaviours
 - **axe: 21/21 clean routes**
 - **80/80 normative contrast pairs pass** across 4 skins × light/dark (tightest: Glass light 4.74:1)
 - `tsc -b` clean · `vite build` clean · `oxlint src scripts` 0 errors
 
-The **15 Playwright suites** in `scripts/*.mjs` (screenshots, real layout, phone viewports) still
-need a browser: install one with `npx playwright install chromium`. They are skipped in sandboxes
-with no Chromium — read the scorecard's §6 for what that leaves unmeasured.
+The Playwright browser suite is run with `npm run test:e2e`. It starts its own Vite server and checks
+keyboard navigation, command-palette focus restoration, invite validation and disclosure, dashboard
+search, segmented-control arrow behavior, sheet focus containment/restoration, mobile navigation, and
+horizontal overflow at desktop and phone widths. Shared component accessibility contracts are
+documented in [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md). Install Chromium once with
+`npx playwright install chromium`; CI installs the same browser and runs the suite automatically.
+The screenshot scripts in `scripts/shot*.mjs` remain optional and require a running app.
 
 Post-fix scorecard: [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) (5.2 → ≈7.7/10).
 Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-11-26.md).
@@ -287,8 +320,9 @@ Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-
   to the range tabs; the time-series and volume charts do.
 - **Responsive geometry has not been re-measured** since the fix waves because the audit sandbox had
   no Chromium. The scorecard holds that dimension at 4.0 and lists it as the remaining release gate.
-- The dashboard's **Invite** control and its **Filter / Sort / Columns** affordances are still
-  visual-only; the working equivalents live in the DataGrid at `/employees`.
+- The dashboard's Invite action generates a preview-only demo link; it does not send email or
+  persist invitations. The employee panel's search, sort, and column visibility operate on the
+  displayed rows.
 
 ## Brand assets
 
@@ -306,8 +340,9 @@ The mark is derived from artwork by [SVG Repo](https://www.svgrepo.com) under th
 - [`docs/PROGRESS-REPORT.md`](docs/PROGRESS-REPORT.md) — what was built, how it was verified, and
   every bug found along the way
 - [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md) — build notes: capability map, stack and verification
-- [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) — post-fix scorecard
-- [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-11-26.md) — original instrumented audit
+- [`docs/AUDIT-STATUS.md`](docs/AUDIT-STATUS.md) — current verification status and open browser checks
+- [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) — historical post-fix scorecard snapshot
+- [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-11-26.md) — historical instrumented baseline
 - [`docs/shots/`](docs/shots) — screenshots of routes, skins, dark mode and mobile
 - [`PROVENANCE.md`](PROVENANCE.md) — how the demo was produced and what it excludes
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — workflow plus the provenance attestation
