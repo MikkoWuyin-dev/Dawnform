@@ -20,16 +20,28 @@ const ThemeContext = createContext<ThemeContextValue>({
 const THEME_KEY = "dawnform-theme";
 const SKIN_KEY = "dawnform-skin";
 
+function readPreference(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    // Storage may be unavailable in private browsing, embedded contexts, or restricted origins.
+    return null;
+  }
+}
+
+function writePreference(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Theme selection remains functional for this session when persistence is denied.
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof localStorage === "undefined") return "light";
-    const stored = localStorage.getItem(THEME_KEY);
-    return stored === "dark" ? "dark" : "light";
-  });
+  const [theme, setTheme] = useState<Theme>(() => readPreference(THEME_KEY) === "dark" ? "dark" : "light");
 
   const [skin, setSkin] = useState<SkinId>(() => {
-    if (typeof localStorage === "undefined") return DEFAULT_SKIN;
-    const stored = localStorage.getItem(SKIN_KEY);
+    const stored = readPreference(SKIN_KEY);
     return isSkinId(stored) ? stored : DEFAULT_SKIN;
   });
 
@@ -37,12 +49,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.dataset.theme = theme === "dark" ? "dark" : "default";
-    if (typeof localStorage !== "undefined") localStorage.setItem(THEME_KEY, theme);
+    writePreference(THEME_KEY, theme);
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.dataset.skin = skin;
-    if (typeof localStorage !== "undefined") localStorage.setItem(SKIN_KEY, skin);
+    writePreference(SKIN_KEY, skin);
   }, [skin]);
 
   return (

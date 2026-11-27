@@ -318,10 +318,11 @@ Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-
   the storage key.
 - **Four charts are structural** (Radar, Radial, Scatter, Treemap) and deliberately do not respond
   to the range tabs; the time-series and volume charts do.
-- **Responsive coverage is partial:** the real-browser suite now passes horizontal-overflow checks
-  for `/`, `/analytics`, and `/employees` at desktop and 390 px. The historical 360 px dashboard
-  reproduction, full mobile clipping, 200% zoom, and visual focus-ring checks remain open; see
-  [`docs/AUDIT-STATUS.md`](docs/AUDIT-STATUS.md).
+- **Responsive coverage is partial:** the real-browser suite checks `/`, `/analytics`, and
+  `/employees` at 360, 390, 720, and 1440 CSS pixels, including dashboard-tab bounds; it also checks
+  a computed keyboard focus indicator and theme operation when localStorage methods fail. Full
+  mobile clipping, actual 200% browser zoom, hit-target sizing, and cross-skin visual focus remain
+  open; see [`docs/AUDIT-STATUS.md`](docs/AUDIT-STATUS.md).
 - The dashboard's Invite action generates a preview-only demo link; it does not send email or
   persist invitations. The employee panel's search, sort, and column visibility operate on the
   displayed rows.
