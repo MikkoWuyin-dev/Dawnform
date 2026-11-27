@@ -1,1 +1,334 @@
 # Dawnform
+
+**Repository:** <https://github.com/MikkoWuyin-dev/Dawnform> · **Live demo:** <https://dawnform.vercel.app>
+
+**Dawnform** is an original, open-source workspace UI kit built on the Apache-2.0 HeroUI v3 library,
+Recharts, TanStack and React Router. It ships a Dashboard, Mail, Chat, CRM, Finances, Billing,
+Auth, Marketing and a component kit, with a **DataGrid** (pinning, virtualization, bulk actions),
+a **9-chart suite**, a **⌘K command palette**, a **Sheet** (snap points, drag-to-dismiss, nesting)
+and a **four-skin theming system** (Default / Glass / Mauve / Brutalism).
+
+Dawnform is an independent project. No HeroUI Pro package, extracted source or gated asset is
+included, and there is no paywall circumvention. It is **not affiliated with or endorsed by HeroUI
+or NextUI Inc.**
+
+> **What this is:** a high-fidelity demo/template and a showcase of component craft, theming and
+> QA. Every dataset is a deterministic fixture, mutations persist to `localStorage`, and sending
+> mail / streaming chat / signing in are local mocks. There is no backend.
+
+![Dashboard](docs/shots/dashboard.png)
+
+<sub>Dashboard in the default skin at 1440 px. More route, skin and mobile captures in [docs/shots](docs/shots).</sub>
+
+## Quickstart
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # tsc -b && vite build
+npm run qa       # browserless QA gate: token cascade + jsdom + axe
+npm run lint     # oxlint
+```
+
+Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
+
+## Routes
+
+**21 testable URLs across 17 page components**, all lazy-loaded. The full route table also includes
+two redirects (`/mail`, `/chat`) and a `*` catch-all; the QA harness mounts the 21 static URLs.
+
+| Area | Route(s) | What's there |
+| --- | --- | --- |
+| Dashboard | `/` | Overview / Sales / Expenses / Monthly tabs with real panels, 4 KPI cards, sales area chart, traffic donut, employees table |
+| Orders | `/orders` | Summary stats, search, status + date-range filters, detail **Sheet** with a nested refund Sheet, filtered CSV export |
+| Tracker | `/tracker` | Tag filters, To Do / In Progress / Completed kanban columns, assignees, subtask progress |
+| New | `/new` | Create order / task / report form layout |
+| Mail | `/mail` → `/mail/inbox`, `/mail/:folder`, `/mail/:folder/:threadId` | Folders, searchable thread list, reading pane, reply/forward, compose **Sheet**, attachments, archive/trash/delete-forever with inline confirm, live unread badge |
+| Chat | `/chat` → `/chat/assistant-showcase`, `/chat/library`, `/chat/explore`, `/chat/:threadId` | AI thread with reasoning, grouped tool calls, approval card, sources, attachments, simulated streaming, model picker |
+| CRM | `/crm`, `/crm/deals`, `/crm/contacts`, `/crm/accounts` | Pipeline overview, deals board, contact and account tables, create/delete flows, filters, empty states |
+| Finances | `/finances` | Cashflow bar chart, expense breakdown, searchable transactions, CSV export |
+| Billing | `/billing` | Plans, add-ons, cart Sheet, invoices, CSV export |
+| Analytics | `/analytics` | 9-chart suite, range-aware (7D / 30D / 90D / 12M), KPIs and deltas derived from the active window |
+| Directory | `/employees` | DataGrid: sorting, filters, column pinning, virtualization, bulk actions |
+| Auth | `/auth` | Sign in, sign up, OTP, forgot password, onboarding tabs with validation and errors |
+| Marketing | `/marketing` | Hero, bento grid, pricing, testimonials, FAQ, CTAs |
+| Component Kit | `/kit` | Interactive Dawnform primitives, live skin/theme switcher, upload chips, Sheet demo |
+| Settings | `/settings` | Organization profile, address, currency, dirty-state save/reset, persisted |
+| Help | `/help` | Docs / community / support cards, FAQ accordion, contact footer |
+| 404 | `*` | Not-found page with a route back |
+
+## Core building blocks
+
+### DataGrid — `/employees`
+
+TanStack Table v8 + TanStack Virtual wrapped around HeroUI primitives:
+
+- sorting, global search, department/status filters, column visibility
+- **column pinning** (left: select + Worker ID, right: Actions) with sticky offsets from column sizes
+- **row selection** (single + select-all) driving a bulk action bar (Export CSV / Assign / Remove)
+- **virtualized rows** — 240 rows render as ~18 DOM nodes
+- responsive defaults: on `≤639px` the ID/type/start columns hide so Member leads
+
+Three bugs worth remembering:
+
+- **Virtualizer vs sticky header**: the header sits inside the scroll container, so the virtualizer
+  needs `scrollMargin: headerHeight` and rows must translate by `start - headerHeight`. Without it,
+  offsets drift and rows slide underneath the header.
+- **`Checkbox.onChange` emits a boolean, not an event.** TanStack's `getToggleAllRowsSelectedHandler()`
+  does `event.target.checked` → `Cannot read properties of undefined (reading 'checked')`, and
+  select-all silently does nothing. Use
+  `onChange={(isSelected: boolean) => table.toggleAllRowsSelected(isSelected)}`.
+- **HeroUI `Checkbox` renders a visually-hidden `<input>`** inside a `<label>`; click
+  `[data-slot="checkbox-content"]` in tests, not `[role="checkbox"]`.
+
+### Chart suite — `/analytics`
+
+`src/components/charts/` wraps Recharts in one shared chrome — `ChartCard` (title, description, KPI +
+delta, legend), `ChartTooltip`, `axisStyle`, `chartPalette` — and exports nine chart types: **Area,
+Bar, Line, Donut, Radar, Radial, Scatter, Composed, Treemap**.
+
+- **Colours are `var(--chart-1…5)`**, defined once in `index.css`; `--chart-1/2` alias the skin's
+  `--accent`/`--success`, so the entire suite re-tints with the skin. Hex values here break
+  Glass/Mauve/Brutalism instantly.
+- **Axis margins matter.** Negative left margins (`left: -18`) silently clipped the leading digit of
+  `100k` and turned `25%` into `%`. Each chart now uses `left: 0` plus an explicit `YAxis width`.
+- **Recharts only paints leaf nodes in a nested Treemap**, so segment → region nesting lost the
+  segment grouping. `segmentTreemap` flattens the tree and carries `segmentIndex` on each leaf,
+  which is what makes the colour meaningful.
+- Treemap labels are truncated to the cell width instead of spilling across neighbours.
+
+### Command palette — ⌘K / Ctrl+K
+
+`src/components/command-palette.tsx` — grouped results (Navigate / Actions / People),
+type-to-filter, ↑↓ + ↵ + esc, and actions that actually mutate state (toggle theme, switch skin,
+start a chat, compose mail). Opened from the header search button or the keyboard shortcut.
+
+### Sheet
+
+`src/components/sheet.tsx` — right panel on desktop, bottom sheet on phones (`side="auto"`), left
+drawer for navigation.
+
+- **Snap points**: opens at `snapPoints[initialSnap]`, resizes live while dragging, snaps to the
+  nearest point on release.
+- **Drag-to-dismiss**: closes below 60% of the shortest snap, or on a downward flick
+  (velocity > 0.55 px/ms). Dragging *up* grows the sheet to the next snap.
+- **Nesting**: a module-level `openSheets` stack means Escape closes only the top layer and body
+  scroll is released when the last sheet closes. Portals are used so a transformed ancestor can't
+  trap the fixed panel.
+
+Three bugs caught while testing:
+
+- **Rules of Hooks**: the gesture `useRef` sat *after* `if (!open) return null`, so the hook count
+  changed between renders → "Rendered more hooks than during the previous render".
+- **Signed drag distance**: measuring only `max(0, dy)` meant an upward drag could never expand the
+  sheet, and dragging down from the smallest snap never dismissed because no snap point was closer
+  than where it already sat.
+- Test selector lesson: `[aria-hidden]` matched the backdrop, not the drag handle — the handle now
+  carries `data-sheet-handle`.
+
+### Skins
+
+Four token-based skins in `src/lib/skins.ts` + `src/index.css`: **Default**, **Glass**, **Mauve**,
+**Brutalism**. A skin is nothing but a `[data-skin="…"]` block that redefines CSS variables
+(`--accent`, `--surface*`, `--background`, `--border`, `--radius`, `--border-width`,
+`--surface-shadow`…), so every component re-themes without prop changes or duplicate markup.
+
+- **Glass** — translucent 48% white panes, `backdrop-filter: blur(18px) saturate(150%)`, tinted
+  canvas gradient, 1rem radius.
+- **Mauve** — plum accent `oklch(0.55 0.13 320)`, warm off-white, plum-tinted shadows.
+- **Brutalism** — acid `oklch(0.87 0.19 96)`, `--radius: 0`, 2px borders, hard offset shadows.
+
+Two cascade gotchas learned the hard way:
+
+1. `bg-background` is a **utility**, so it beats any `@layer components` override. The page canvas
+   therefore lives on `body` (`background-color: var(--background)`), and Glass layers its gradients
+   there. The app shell root carries no background class at all.
+2. Recharts accepts CSS vars directly (`stroke="var(--accent)"`), so charts re-tint per skin —
+   hardcoding hex values silently breaks every non-default skin.
+
+## Structure
+
+```
+src/
+  App.tsx                      lazy routes + error boundary
+  qa-entry.tsx                 test-only mount harness (never in the app bundle)
+  components/
+    app-shell.tsx              sidebar + topbar + mobile drawer
+    data-grid.tsx              TanStack Table + Virtual
+    sheet.tsx                  snap points, drag-to-dismiss, nesting
+    command-palette.tsx        ⌘K palette
+    charts/                    shared frame + 9 chart types
+    mail/                      folder nav, thread list, thread view, composer
+    ai/                        conversation rail, message blocks, prompt input
+    crm/                       pipeline, deals, contacts, accounts views
+    widgets.tsx                KpiCard, SectionCard, Delta, EmptyState, …
+  data/                        deterministic fixtures (dashboard, mail, chat, crm, …)
+  lib/
+    analytics-range.ts         730-day history + bucketing
+    csv.ts                     single CSV path for every export
+    theme.tsx                  light/dark + skin, persisted
+    *-store.ts                 module-level stores (useSyncExternalStore)
+  pages/*.tsx                  17 lazy-loaded routes
+  index.css                    skin token blocks, canvas gradients
+scripts/                       2 QA instruments + 15 Playwright suites
+docs/                          progress report, provenance notes, audits, screenshots
+```
+
+Initial JS is ~125 kB gzipped; the chart engine (~110 kB gz) loads only on pages that chart.
+
+## State & persistence
+
+All state is client-side. Module-level stores exposed through `useSyncExternalStore` persist
+versioned snapshots to `localStorage`; "Reset demo data" controls restore the deterministic fixture.
+
+| Key | Owns |
+| --- | --- |
+| `dawnform-theme` / `dawnform-skin` | Light/dark mode and active skin |
+| `dawnform-mail-v2` | Read/star/folder state, sent mail, drafts, trash |
+| `dawnform-chat-v2` | Conversations, messages, approvals, reactions |
+| `dawnform-crm-v2` | Deals, contacts, accounts created or removed in the demo |
+| `dawnform-settings-v2` | Organization profile and preferences |
+| `dawnform-notifications-v2` | Notification-center read state |
+
+## Exports
+
+`src/lib/csv.ts` is the single CSV path (`toCsv` + `downloadCsv`) used by every export control.
+Cells containing `,` `"` or newlines are quoted and escaped.
+
+| Control | File | Contents |
+| --- | --- | --- |
+| DataGrid Export | `employees.csv` | selected rows, else all filtered rows |
+| CRM Accounts Export | `crm-accounts.csv` | the currently filtered accounts |
+| Analytics Export | `analytics-{range}.csv` | one row per bucket of the active range |
+| Orders Export | `orders.csv` | the currently filtered rows |
+| Dashboard Download | `dashboard-{overview,sales,expenses,monthly}.csv` | matches the active tab and range |
+| Finances Export | `finances-transactions.csv` | the currently filtered transactions |
+| Billing Export | `billing-invoices.csv` | invoice history |
+
+Exports deliberately follow the active filters — exporting a filtered view must not dump the whole
+table — and no export body may contain a hard-coded number (enforced by the QA invariant `C1b`).
+
+## Analytics ranges
+
+`src/lib/analytics-range.ts` generates a deterministic **730-day** daily history (seeded PRNG, fixed
+end date so builds are reproducible) and buckets it per range:
+
+| Range | Window | Bucket | Points |
+| --- | --- | --- | --- |
+| 7D | 7 days | 1 day | 7 |
+| 30D | 30 days | 3 days | 10 |
+| 90D | 90 days | 7 days | 13 |
+| 12M | 365 days | calendar month | 12 |
+
+Every KPI, delta and series is derived from the days actually in the window, and deltas compare
+against the preceding window of the same length — that is why 730 days exist rather than 365.
+
+Gotcha found: fixed 30-day chunking across a year produced **13 buckets with a repeated month
+label**; 12M now groups by calendar month and drops a partial leading month.
+
+## Verification
+
+Two gates; the first needs no browser at all.
+
+```bash
+npm run qa          # scripts/qaaudit.mjs (token cascade) + scripts/qadom.mjs (jsdom + axe)
+```
+
+`npm run qa` measures WCAG 2.2 AA contrast from the **real CSS cascade** (resolving `var()`,
+`color-mix()` and `@layer`, compositing translucent paints), mounts **all 21 testable routes** in
+jsdom, asserts **35 interaction outcomes** (an action must change state, not just render), and runs
+**axe-core per route**. Current result:
+
+- **0 failures** across 21 routes and 35 behaviours
+- **axe: 21/21 clean routes**
+- **80/80 normative contrast pairs pass** across 4 skins × light/dark (tightest: Glass light 4.74:1)
+- `tsc -b` clean · `vite build` clean · `oxlint src scripts` 0 errors
+
+The **15 Playwright suites** in `scripts/*.mjs` (screenshots, real layout, phone viewports) still
+need a browser: install one with `npx playwright install chromium`. They are skipped in sandboxes
+with no Chromium — read the scorecard's §6 for what that leaves unmeasured.
+
+Post-fix scorecard: [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) (5.2 → ≈7.7/10).
+Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-11-26.md).
+
+## HeroUI v3 gotchas hit during the build (all fixed)
+
+1. **`Switch` renders nothing without composition.** It's a field, not a toggle:
+   ```tsx
+   <Switch isSelected={x} onChange={setX}>
+     <Switch.Content>
+       <Switch.Control><Switch.Thumb /></Switch.Control>
+     </Switch.Content>
+   </Switch>
+   ```
+   A bare `<Switch>` with just `Switch.Content` paints nothing.
+2. **`Tabs.Indicator` goes inside each `Tabs.Tab`**, never inside `Tabs.List` — otherwise
+   `<SharedElement> must be rendered inside a <SharedElementTransition>`.
+3. **`Dropdown.Trigger` already renders a `<button>`.** Wrapping your own `<button>` inside it
+   produces a nested-button React error; put the content (avatar, label) in directly.
+4. **`Select` is `Trigger > Value + Indicator`, with a `ListBox` inside `Select.Popover`.**
+   Filter selects need explicit `value`/`onChange`; uncontrolled `defaultValue` is fine for forms.
+5. **Table** is `Table.ScrollContainer > Table.Content > Header/Body > Row > Cell`
+   (`isRowHeader` on the first column). No `Table` without `Table.Content`.
+6. **Import order in CSS is load-bearing:** `tailwindcss` → `@heroui/styles`.
+7. **Avoid duplicate React** (`resolve.dedupe`) or you get "Invalid hook call" at runtime, which SSR
+   will *not* catch.
+
+## Known limitations
+
+- **No backend or data-fetching layer.** Every dataset is a fixture; exports are built client-side
+  from what is on screen. People and companies are fictional, and domains use `.example`.
+- **Mail sending, chat replies and auth are mocks.** Nothing leaves the device; chat "streaming" is
+  a deterministic local simulation and the footer says so.
+- **Attachments are name/size chips** — file contents are never read or uploaded.
+- **Persistence is per-browser `localStorage`**, not a sync layer. Fixture changes require bumping
+  the storage key.
+- **Four charts are structural** (Radar, Radial, Scatter, Treemap) and deliberately do not respond
+  to the range tabs; the time-series and volume charts do.
+- **Responsive geometry has not been re-measured** since the fix waves because the audit sandbox had
+  no Chromium. The scorecard holds that dimension at 4.0 and lists it as the remaining release gate.
+- The dashboard's **Invite** control and its **Filter / Sort / Columns** affordances are still
+  visual-only; the working equivalents live in the DataGrid at `/employees`.
+
+## Brand assets
+
+- `public/favicon.svg` — the full-colour noon-sun mark, used as the favicon.
+- `public/dawnform-mark-mono.svg` — the simplified monochrome sun used in the sidebar. It is applied
+  as a CSS mask, so it inherits `currentColor` in every skin and light/dark theme.
+- `src/components/dawnform-mark.tsx` — `<DawnformMark />`, with `variant="mono"` (default) and
+  `variant="color"`.
+
+The mark is derived from artwork by [SVG Repo](https://www.svgrepo.com) under the
+[SVG Repo License](https://www.svgrepo.com/page/licensing); attribution is appreciated, not required.
+
+## Documentation
+
+- [`docs/PROGRESS-REPORT.md`](docs/PROGRESS-REPORT.md) — what was built, how it was verified, and
+  every bug found along the way
+- [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md) — build notes: capability map, stack and verification
+- [`docs/QA-RE-AUDIT-2026-11-26.md`](docs/QA-RE-AUDIT-2026-11-26.md) — post-fix scorecard
+- [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-11-26.md) — original instrumented audit
+- [`docs/shots/`](docs/shots) — screenshots of routes, skins, dark mode and mobile
+- [`PROVENANCE.md`](PROVENANCE.md) — how the demo was produced and what it excludes
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — workflow plus the provenance attestation
+- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — runtime dependency licences and texts
+- [`LICENSE`](LICENSE) — MIT for the original code in this repository
+
+## Provenance and licensing
+
+Dawnform is an independent project. The app is written against the **open-source** `@heroui/react`
+and `@heroui/styles` packages (both Apache-2.0). HeroUI **Pro** templates,
+`@heroui-pro/react` and the Pro CLI are commercial products: no Pro source, binary, Figma file or
+download endpoint is included here, and no paywall or licence check is bypassed. The component code
+is original.
+
+Publicly served previews were studied as an interface reference. This is **not a certified
+clean-room process** (the same team saw the previews), but the demo content is original: people,
+companies and order IDs are fictional, and domains use the reserved `.example` TLD. No preview
+copy, fixture data or assets are reproduced. See [`PROVENANCE.md`](PROVENANCE.md) for the full
+scope and the checks that back these claims.
+
+Dawnform is the project name. HeroUI is a trademark of its owners; this repository is unaffiliated
+with and not endorsed by HeroUI. The original code is **MIT licensed** (see
+[`LICENSE`](LICENSE)); that licence does not cover trademarks or third-party packages (see
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)).

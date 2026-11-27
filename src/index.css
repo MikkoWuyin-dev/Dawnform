@@ -1,0 +1,331 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@theme inline {
+  --color-accent-text: var(--accent-text);
+}
+
+/* Brand mark: the monochrome SVG is used as a mask so one file can inherit
+   currentColor across every skin and theme (the full-colour mark is the
+   favicon). The mask URL points at the same SVG shipped for static use. */
+.dawnform-mark-mono {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("/dawnform-mark-mono.svg") center / contain no-repeat;
+  mask: url("/dawnform-mark-mono.svg") center / contain no-repeat;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * Skins
+ * ---------------------------------------------------------------------------
+ * HeroUI components read every visual decision from CSS custom properties.
+ * A "skin" is therefore just a token override block — no component forks.
+ * Specificity: [data-skin=x] (0,1,0) ties with :root/.dark and wins by source
+ * order; dark variants use [data-skin=x][data-theme=dark] (0,2,0) to win both.
+ */
+
+@layer base {
+  body {
+    background-color: var(--background);
+    min-height: 100vh;
+  }
+
+  /* Chart series palette. --chart-1/2 ride on the skin's accent + success,
+     so every chart re-tints with the skin; 3-5 are fixed hues picked to sit
+     legibly on both the light and dark surface of any skin. */
+  :root,
+  [data-theme="dark"] {
+    --chart-1: var(--accent);
+    --chart-2: var(--success);
+    --chart-3: oklch(0.7 0.15 305);
+    --chart-4: oklch(0.78 0.15 80);
+    --chart-5: oklch(0.68 0.13 205);
+  }
+
+  /* ------------------------------ DEFAULT ------------------------------ */
+  /* The library ships its own greys; we only tighten the ones that failed
+     contrast (muted text sat at ~4.4:1 on white) and expose a readable
+     accent for text/icons (--accent itself is a fill colour). */
+  [data-skin="default"] {
+    --accent-text: var(--accent);
+    /* The library's blue is 3.58:1 against white text; one step deeper clears 4.5
+       while keeping the same hue, so primary buttons and accents still match. */
+    --accent: oklch(0.52 0.2 254);
+    --muted: oklch(0.43 0.02 286);
+    --muted-foreground: var(--muted);
+    --success-soft-foreground: oklch(0.44 0.11 152);
+    --danger-soft-foreground: oklch(0.47 0.16 25);
+  }
+
+  [data-skin="default"][data-theme="dark"] {
+    /* Dark mode inverts the need: a lighter blue for text on near-black. */
+    --accent: oklch(0.72 0.16 254);
+    --accent-text: var(--accent);
+    /* Light-on-light: dark ink on the pale blue button reads at ~8:1. */
+    --accent-foreground: oklch(0.19 0.03 254);
+    --muted: oklch(0.76 0.015 286);
+    --muted-foreground: var(--muted);
+    --success-soft-foreground: oklch(0.82 0.12 152);
+    --danger-soft-foreground: oklch(0.8 0.12 25);
+  }
+
+  /* ------------------------------- GLASS ------------------------------- */
+  [data-skin="glass"] {
+    --accent: oklch(0.56 0.2 265);
+    /* --accent stays the fill; links/icon text need one step deeper to clear
+       4.5:1 against the tinted glass canvas (measured 4.40:1 before). */
+    --accent-text: oklch(0.52 0.2 265);
+    --success-soft-foreground: oklch(0.44 0.11 152);
+    --danger-soft-foreground: oklch(0.47 0.16 25);
+    --accent-foreground: oklch(0.99 0 0);
+
+    --background: oklch(0.965 0.02 265);
+    --foreground: oklch(0.24 0.03 265);
+
+    --surface: color-mix(in oklab, white 48%, transparent);
+    --surface-foreground: var(--foreground);
+    --surface-secondary: color-mix(in oklab, white 34%, transparent);
+    --surface-tertiary: color-mix(in oklab, white 52%, transparent);
+
+    --overlay: color-mix(in oklab, white 88%, transparent);
+    --field-background: color-mix(in oklab, white 68%, transparent);
+
+    --muted: oklch(0.48 0.03 265);
+    --muted-foreground: var(--muted);
+    --border: color-mix(in oklab, oklch(0.24 0.03 265) 12%, transparent);
+    --separator: color-mix(in oklab, oklch(0.24 0.03 265) 9%, transparent);
+
+    --radius: 1rem;
+    --surface-shadow:
+      0 1px 0 0 color-mix(in oklab, white 70%, transparent) inset,
+      0 8px 28px -8px color-mix(in oklab, oklch(0.4 0.06 265) 30%, transparent);
+  }
+
+  [data-skin="glass"][data-theme="dark"] {
+    --accent: oklch(0.72 0.17 265);
+    --accent-text: oklch(0.72 0.17 265);
+    --accent-foreground: oklch(0.16 0.02 265);
+
+    --background: oklch(0.17 0.035 272);
+    --foreground: oklch(0.97 0.01 265);
+
+    --surface: color-mix(in oklab, white 8%, transparent);
+    --surface-foreground: var(--foreground);
+    --surface-secondary: color-mix(in oklab, white 6%, transparent);
+    --surface-tertiary: color-mix(in oklab, white 10%, transparent);
+
+    --overlay: color-mix(in oklab, oklch(0.22 0.04 272) 92%, transparent);
+    --field-background: color-mix(in oklab, white 7%, transparent);
+
+    --muted: oklch(0.74 0.02 265);
+    --muted-foreground: var(--muted);
+    --success-soft-foreground: oklch(0.82 0.12 152);
+    --danger-soft-foreground: oklch(0.8 0.12 25);
+    --border: color-mix(in oklab, white 14%, transparent);
+    --separator: color-mix(in oklab, white 10%, transparent);
+
+    --surface-shadow:
+      0 1px 0 0 color-mix(in oklab, white 8%, transparent) inset,
+      0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ------------------------------- MAUVE ------------------------------- */
+  [data-skin="mauve"] {
+    --accent: oklch(0.55 0.13 320);
+    --accent-text: oklch(0.55 0.13 320);
+    --accent-foreground: oklch(0.99 0 0);
+
+    --background: oklch(0.973 0.008 320);
+    --foreground: oklch(0.26 0.02 320);
+
+    --surface: oklch(0.997 0.003 320);
+    --surface-secondary: oklch(0.955 0.012 320);
+    --surface-tertiary: oklch(0.935 0.016 320);
+
+    --overlay: oklch(0.997 0.003 320);
+    --field-background: oklch(0.997 0.003 320);
+
+    --muted: oklch(0.40 0.028 320);
+    --muted-foreground: var(--muted);
+    --success-soft-foreground: oklch(0.44 0.11 152);
+    --danger-soft-foreground: oklch(0.47 0.16 25);
+    --border: oklch(0.9 0.016 320);
+    --separator: oklch(0.92 0.014 320);
+
+    --radius: 0.75rem;
+    --surface-shadow:
+      0 1px 2px 0 rgba(60, 30, 55, 0.04), 0 6px 16px -10px rgba(60, 30, 55, 0.16);
+  }
+
+  [data-skin="mauve"][data-theme="dark"] {
+    --accent: oklch(0.74 0.12 320);
+    --accent-text: oklch(0.74 0.12 320);
+    --accent-foreground: oklch(0.18 0.02 320);
+
+    --background: oklch(0.16 0.015 320);
+    --foreground: oklch(0.96 0.008 320);
+
+    --surface: oklch(0.205 0.018 320);
+    --surface-secondary: oklch(0.245 0.02 320);
+    --surface-tertiary: oklch(0.28 0.022 320);
+
+    --overlay: oklch(0.225 0.02 320);
+    --field-background: oklch(0.225 0.02 320);
+
+    --muted: oklch(0.72 0.02 320);
+    --muted-foreground: var(--muted);
+    --success-soft-foreground: oklch(0.82 0.12 152);
+    --danger-soft-foreground: oklch(0.8 0.12 25);
+    --border: oklch(0.32 0.02 320);
+    --separator: oklch(0.3 0.02 320);
+
+    --surface-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  }
+
+  /* ----------------------------- BRUTALISM ----------------------------- */
+  [data-skin="brutalism"] {
+    --accent: oklch(0.87 0.19 96);
+    --accent-foreground: oklch(0.13 0 0);
+
+    --background: oklch(0.97 0.012 95);
+    --foreground: oklch(0.13 0 0);
+
+    --surface: oklch(1 0 0);
+    --surface-secondary: oklch(0.96 0.01 95);
+    --surface-tertiary: oklch(0.93 0.012 95);
+
+    --overlay: oklch(1 0 0);
+    --field-background: oklch(1 0 0);
+    --field-border: oklch(0.13 0 0);
+
+    --muted: oklch(0.42 0 0);
+    --muted-foreground: var(--muted);
+    /* The yellow block is a fill, not a text colour — darken it for text/icons
+       so links and "text-accent" labels clear 4.5:1 on white and on the tint. */
+    --accent-text: oklch(0.46 0.12 78);
+    /* Components that put text on a tinted accent/soft surface use these;
+       yellow-on-yellow was 2.7:1. Keep the yellow for fills, dark for text. */
+    --accent-soft-foreground: oklch(0.2 0 0);
+    --secondary-foreground: oklch(0.13 0 0);
+    --default-foreground: oklch(0.13 0 0);
+    --border: oklch(0.13 0 0);
+    --separator: oklch(0.13 0 0);
+
+    --radius: 0rem;
+    --border-width: 2px;
+    --field-border-width: 2px;
+    --surface-shadow: 4px 4px 0 0 oklch(0.13 0 0);
+    --overlay-shadow: 6px 6px 0 0 oklch(0.13 0 0);
+  }
+
+  [data-skin="brutalism"][data-theme="dark"] {
+    --accent: oklch(0.85 0.2 96);
+    --accent-foreground: oklch(0.1 0 0);
+
+    --background: oklch(0.15 0 0);
+    --foreground: oklch(0.97 0 0);
+
+    --surface: oklch(0.1 0 0);
+    --surface-secondary: oklch(0.2 0 0);
+    --surface-tertiary: oklch(0.26 0 0);
+
+    --overlay: oklch(0.1 0 0);
+    --field-background: oklch(0.1 0 0);
+    --field-border: oklch(0.97 0 0);
+
+    --muted: oklch(0.72 0 0);
+    --muted-foreground: var(--muted);
+    --accent-text: oklch(0.85 0.2 96);
+    --accent-soft-foreground: oklch(0.97 0 0);
+    --default-foreground: oklch(0.97 0 0);
+    --success-soft-foreground: oklch(0.82 0.12 152);
+    --danger-soft-foreground: oklch(0.8 0.12 25);
+    --border: oklch(0.97 0 0);
+    --separator: oklch(0.97 0 0);
+
+    --surface-shadow: 4px 4px 0 0 oklch(0.97 0 0);
+    --overlay-shadow: 6px 6px 0 0 oklch(0.97 0 0);
+  }
+}
+
+/* -------------------------- skin mechanics --------------------------- */
+
+@layer components {
+  /* Cards and chrome read their treatment from tokens; these rules add the
+     effects tokens alone can't express (blur, offset borders, hard radius). */
+  /* The shell paints --background opaquely; let the canvas gradient through. */
+  [data-skin="glass"] .app-canvas {
+    background-color: transparent;
+  }
+
+  [data-skin="glass"] .card-surface,
+  [data-skin="glass"] .app-chrome {
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  [data-skin="glass"] .app-chrome {
+    background-color: color-mix(in oklab, white 45%, transparent);
+  }
+
+  [data-skin="glass"][data-theme="dark"] .app-chrome {
+    background-color: color-mix(in oklab, black 35%, transparent);
+  }
+
+  [data-skin="glass"] body {
+    background-image:
+      radial-gradient(58rem 44rem at 4% -8%, oklch(0.8 0.15 278 / 0.95), transparent 66%),
+      radial-gradient(52rem 40rem at 98% 4%, oklch(0.85 0.12 200 / 0.9), transparent 64%),
+      radial-gradient(56rem 46rem at 46% 116%, oklch(0.83 0.13 325 / 0.85), transparent 68%),
+      linear-gradient(165deg, oklch(0.95 0.035 272) 0%, oklch(0.965 0.024 302) 46%, oklch(0.968 0.022 200) 100%);
+    background-attachment: fixed;
+  }
+
+  [data-skin="glass"][data-theme="dark"] body {
+    background-image:
+      radial-gradient(58rem 44rem at 4% -8%, oklch(0.46 0.16 278 / 0.85), transparent 66%),
+      radial-gradient(52rem 40rem at 98% 4%, oklch(0.44 0.14 200 / 0.75), transparent 64%),
+      radial-gradient(56rem 46rem at 46% 116%, oklch(0.44 0.15 325 / 0.7), transparent 68%),
+      linear-gradient(165deg, oklch(0.19 0.04 272) 0%, oklch(0.17 0.035 302) 46%, oklch(0.18 0.03 200) 100%);
+  }
+
+  [data-skin="brutalism"] .card-surface {
+    border-width: 2px;
+    border-color: var(--foreground);
+    box-shadow: var(--surface-shadow);
+  }
+
+  [data-skin="brutalism"] .app-chrome {
+    border-width: 2px;
+    border-color: var(--foreground);
+  }
+
+  /* Brutalism drops every radius, including ones baked into utilities. */
+  [data-skin="brutalism"] * {
+    border-radius: 0 !important;
+  }
+
+  /* Mauve keeps geometry soft; Glass already gets radius from tokens. */
+  [data-skin="mauve"] .card-surface {
+    border-radius: calc(var(--radius) * 1.25);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Motion
+ * --------------------------------------------------------------------------
+ * Everything in the app animates for 120–500ms; for people who ask their OS
+ * for less motion, collapse it to near-instant rather than merely shortening
+ * it — the 0.15s library defaults still read as movement.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

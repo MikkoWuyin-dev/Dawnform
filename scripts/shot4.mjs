@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const errors = [];
+page.on("pageerror", (e) => errors.push("PAGEERROR: " + e.message.slice(0, 160)));
+page.on("console", (m) => { if (m.type() === "error") errors.push("CONSOLE: " + m.text().slice(0, 160)); });
+await page.goto("http://localhost:5173/employees", { waitUntil: "networkidle" });
+await page.waitForTimeout(900);
+await page.screenshot({ path: "shots/mobile-employees.png" });
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+console.log("horizontal page overflow:", overflow, "px");
+await browser.close();
+console.log("ERRORS:", errors.length ? errors.slice(0, 3) : "none");

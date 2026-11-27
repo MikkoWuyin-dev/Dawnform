@@ -1,0 +1,24 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const errs = [];
+const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+p.on("pageerror", e => errs.push("PAGEERROR: " + e.message.slice(0, 160)));
+p.on("console", m => { if (m.type() === "error") errs.push("CONSOLE: " + m.text().slice(0, 160)); });
+await p.goto("http://localhost:5173/analytics", { waitUntil: "networkidle" });
+await p.waitForTimeout(1200);
+await p.keyboard.press("Control+k");
+await p.getByLabel("Command input").fill("dark mode");
+await p.waitForTimeout(300);
+await p.keyboard.press("Enter");
+await p.waitForTimeout(1200);
+await p.screenshot({ path: "shots/charts-dark.png" });
+
+const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+m.on("pageerror", e => errs.push("PAGEERROR(mobile): " + e.message.slice(0, 160)));
+await m.goto("http://localhost:5173/analytics", { waitUntil: "networkidle" });
+await m.waitForTimeout(1500);
+const overflow = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+console.log("mobile page overflow:", overflow, "px");
+await m.screenshot({ path: "shots/charts-mobile.png" });
+await b.close();
+console.log("ERRORS:", errs.length ? errs.slice(0, 3) : "none");
