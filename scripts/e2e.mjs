@@ -93,18 +93,41 @@ try {
   assert.equal(await ranges.getByRole("radio", { name: "90D" }).getAttribute("aria-checked"), "true");
   assert.equal(await ranges.getByRole("radio", { name: "90D" }).evaluate((el) => el === document.activeElement), true);
 
-  // Check for page-level horizontal overflow at representative desktop/mobile sizes.
-  for (const route of ["/", "/analytics", "/employees"]) {
-    await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    assert.equal(overflow, false, `${route} should not overflow horizontally at desktop width`);
+  // Check page overflow and key component bounds at desktop, mobile, and a 200%-zoom-equivalent
+  // CSS viewport (720 px wide when starting from a 1440 px desktop viewport).
+  for (const width of [1440, 720, 390, 360]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
+    for (const route of ["/", "/analytics", "/employees"]) {
+      await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
+      const metrics = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        clientWidth: document.documentElement.clientWidth,
+        dashboardTabs: [...document.querySelectorAll('main [role="tablist"] button')].map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { left: rect.left, right: rect.right };
+        }),
+      }));
+      assert.equal(metrics.overflow, false, `${route} should not overflow horizontally at ${width}px`);
+      if (route === "/" && metrics.dashboardTabs.length) {
+        assert.ok(metrics.dashboardTabs.every(({ left, right }) => left >= -1 && right <= metrics.clientWidth + 1),
+          `dashboard tabs should remain in the viewport at ${width}px: ${JSON.stringify(metrics.dashboardTabs)}`);
+      }
+    }
   }
+
+  // Confirm keyboard focus has a visible browser-computed indicator.
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+  await page.keyboard.press("Tab");
+  const focusStyle = await page.evaluate(() => {
+    const el = document.activeElement;
+    const style = getComputedStyle(el);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, boxShadow: style.boxShadow };
+  });
+  assert.ok(focusStyle.outlineStyle !== "none" && focusStyle.outlineWidth !== "0px" || focusStyle.boxShadow !== "none",
+    `keyboard focus should have a visible outline or shadow; got ${JSON.stringify(focusStyle)}`);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/", "/analytics", "/employees"]) {
-    await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    assert.equal(overflow, false, `${route} should not overflow horizontally at 390px`);
-  }
+  await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
   const menuTrigger = page.getByRole("button", { name: "Open menu" });
   await menuTrigger.click();
   const menu = page.getByRole("dialog", { name: "Navigation" });
@@ -130,7 +153,27 @@ try {
   assert.equal(await menuTrigger.evaluate((el) => el === document.activeElement), true, "closing the sheet should restore focus to its trigger");
 
   assert.deepEqual(pageErrors, [], `uncaught browser errors: ${pageErrors.join(" | ")}`);
-  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, mobile menu, and 6 viewport/route overflow checks");
+
+  // Storage access can throw even when the localStorage property exists (privacy-restricted context).
+  const restrictedPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await restrictedPage.addInitScript(() => {
+    for (const method of ["getItem", "setItem", "removeItem"]) {
+      Object.defineProperty(Storage.prototype, method, {
+        configurable: true,
+        value() { throw new DOMException("Storage access denied", "SecurityError"); },
+      });
+    }
+  });
+  const restrictedErrors = [];
+  restrictedPage.on("pageerror", (error) => restrictedErrors.push(error.message));
+  await restrictedPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+  await restrictedPage.getByRole("button", { name: "Account menu" }).click();
+  await restrictedPage.getByText("Use dark theme", { exact: true }).click();
+  await restrictedPage.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  assert.deepEqual(restrictedErrors, [], `theme should work when storage access is denied: ${restrictedErrors.join(" | ")}`);
+  await restrictedPage.close();
+
+  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, mobile menu, 360/390/720/1440px layout, focus indicator, and denied-storage theme");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");
