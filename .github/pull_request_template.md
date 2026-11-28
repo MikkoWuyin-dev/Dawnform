@@ -9,6 +9,8 @@
 - [ ] `npm run lint` clean
 - [ ] New/changed routes added to `src/qa-entry.tsx` and the README route table
 - [ ] Fixture changes reflected in any encoded test assertions
+- [ ] package-lock.json updated in the same commit as any package.json change
+- [ ] Quality gates check is green before merge
 
 ## Provenance
 
