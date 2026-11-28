@@ -52,16 +52,29 @@ Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 ## Reusable component package
 
 Dawnform now has an explicit library entry point at `src/lib/index.ts`, with a generated ESM bundle,
-type declarations, and bundled stylesheet. The first public surface focuses on theme-aware, reusable
-primitives and chart examples; fixture-bound pages and app-specific stateful components are kept out
-of the package API. It is an evolving 0.x API and is **not yet published to npm**. See
-[`docs/COMPONENTS.md`](docs/COMPONENTS.md) for install instructions, exports, examples, peer
-requirements, and API boundaries.
+type declarations, and a stylesheet shipped as **source CSS**. The first public surface focuses on
+theme-aware, reusable primitives and chart examples; fixture-bound pages and app-specific stateful
+components are kept out of the package API. It is an evolving 0.x API and is **not yet published to
+npm**. See [`docs/COMPONENTS.md`](docs/COMPONENTS.md) for install instructions, exports, examples,
+peer requirements, and API boundaries.
+
+The package bundles neither Tailwind nor HeroUI, because the consuming app already has both. Your
+app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its components use:
+
+```css
+/* your main CSS, in this order */
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "dawnform/styles.css";
+```
 
 ```tsx
-import "dawnform/styles.css";
 import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "dawnform";
 ```
+
+Add `class="dawnform-canvas"` to `<body>` if you want Dawnform's page background (the Glass skin's
+gradients live there). The stylesheet defines no `html`, `body` or `:root` layout rules, so it will
+not restyle a host page that did not opt in.
 
 `npm run build` now builds both the app and the library; `npm run build:lib` builds only the
 package artifacts under `dist/library` and `dist/types`.
@@ -127,9 +140,9 @@ Three bugs worth remembering:
 delta, legend), `ChartTooltip`, `axisStyle`, `chartPalette` — and exports nine chart types: **Area,
 Bar, Line, Donut, Radar, Radial, Scatter, Composed, Treemap**.
 
-- **Colours are `var(--chart-1…5)`**, defined once in `index.css`; `--chart-1/2` alias the skin's
-  `--accent`/`--success`, so the entire suite re-tints with the skin. Hex values here break
-  Glass/Mauve/Brutalism instantly.
+- **Colours are `var(--chart-1…5)`**, defined once in `src/styles/dawnform.css`; `--chart-1/2` alias
+  the skin's `--accent`/`--success`, so the entire suite re-tints with the skin. Hex values here
+  break Glass/Mauve/Brutalism instantly.
 - **Axis margins matter.** Negative left margins (`left: -18`) silently clipped the leading digit of
   `100k` and turned `25%` into `%`. Each chart now uses `left: 0` plus an explicit `YAxis width`.
 - **Recharts only paints leaf nodes in a nested Treemap**, so segment → region nesting lost the
@@ -168,8 +181,8 @@ Three bugs caught while testing:
 
 ### Skins
 
-Four token-based skins in `src/lib/skins.ts` + `src/index.css`: **Default**, **Glass**, **Mauve**,
-**Brutalism**. A skin is nothing but a `[data-skin="…"]` block that redefines CSS variables
+Four token-based skins in `src/lib/skins.ts` + `src/styles/dawnform.css`: **Default**, **Glass**,
+**Mauve**, **Brutalism**. A skin is nothing but a `[data-skin="…"]` block that redefines CSS variables
 (`--accent`, `--surface*`, `--background`, `--border`, `--radius`, `--border-width`,
 `--surface-shadow`…), so every component re-themes without prop changes or duplicate markup.
 
@@ -210,7 +223,8 @@ src/
     theme.tsx                  light/dark + skin, persisted
     *-store.ts                 module-level stores (useSyncExternalStore)
   pages/*.tsx                  17 lazy-loaded routes
-  index.css                    skin token blocks, canvas gradients
+  index.css                    demo-only CSS (chrome, canvas opt-in, reduced motion)
+  styles/dawnform.css          tokens + component classes, shipped as the package stylesheet
 scripts/                       2 QA instruments + 15 Playwright suites
 docs/                          progress report, provenance notes, audits, screenshots
 ```
@@ -315,7 +329,7 @@ Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-
    Filter selects need explicit `value`/`onChange`; uncontrolled `defaultValue` is fine for forms.
 5. **Table** is `Table.ScrollContainer > Table.Content > Header/Body > Row > Cell`
    (`isRowHeader` on the first column). No `Table` without `Table.Content`.
-6. **Import order in CSS is load-bearing:** `tailwindcss` → `@heroui/styles`.
+6. **Import order in CSS is load-bearing:** `tailwindcss` → `@heroui/styles` → `dawnform/styles.css`.
 7. **Avoid duplicate React** (`resolve.dedupe`) or you get "Invalid hook call" at runtime, which SSR
    will *not* catch.
 

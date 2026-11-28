@@ -21,7 +21,7 @@
  *                   entry parity check.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
@@ -53,7 +53,26 @@ function maskComments(t) {
 /** Comment-free source used for every code-level scan. */
 const code = new Map([...text].map(([f, t]) => [f, maskComments(t)]));
 
-const css = read(join(SRC, "index.css"));
+/**
+ * Read the app stylesheet with local `@import "./x.css";` inlined, so every
+ * token scan below sees the whole cascade. The skin blocks and chart palette
+ * live in `src/styles/dawnform.css` (the file shipped as the package stylesheet)
+ * and reach the app through one such import.
+ */
+function readCss(entry) {
+  const seen = new Set();
+  const load = (file) => {
+    if (seen.has(file)) return "";
+    seen.add(file);
+    return read(file).replace(
+      /@import\s+(?:url\()?["'](\.{1,2}\/[^"')]+)["']\)?\s*;/g,
+      (_, spec) => load(resolve(dirname(file), spec)),
+    );
+  };
+  return load(entry);
+}
+
+const css = readCss(join(SRC, "index.css"));
 const html = read(join(ROOT, "index.html"));
 const pkg = JSON.parse(read(join(ROOT, "package.json")));
 

@@ -52,7 +52,19 @@ try {
   assert.ok(existsSync(archive), "npm pack should produce a package tarball");
 
   const rootPackage = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  const toolPackages = ["typescript", "vite", "@vitejs/plugin-react", "@types/react", "@types/react-dom", "@tanstack/react-table"];
+  // A real consumer owns the toolchain Dawnform expects: Tailwind v4 (with its Vite
+  // plugin) and HeroUI's stylesheet. The package itself must not bundle either.
+  const toolPackages = [
+    "typescript",
+    "vite",
+    "@vitejs/plugin-react",
+    "@types/react",
+    "@types/react-dom",
+    "@tanstack/react-table",
+    "tailwindcss",
+    "@tailwindcss/vite",
+    "@heroui/styles",
+  ];
   const localArchive = join(appDir, filename);
   cpSync(archive, localArchive);
   const installSpecs = [`./${filename}`, ...toolPackages.map((name) => `${name}@${rootPackage.devDependencies[name] ?? rootPackage.dependencies[name]}`)];
@@ -98,7 +110,66 @@ try {
   const jsAsset = assets.find((name) => name.endsWith(".js"));
   assert.ok(cssAsset, "consumer build should emit CSS from dawnform/styles.css");
   assert.ok(jsAsset, "consumer build should emit a JavaScript bundle");
-  assert.ok(readFileSync(join(assetsDir, cssAsset), "utf8").length > 1000, "consumer CSS bundle should not be empty");
+  const consumerCss = readFileSync(join(assetsDir, cssAsset), "utf8");
+  assert.ok(consumerCss.length > 1000, "consumer CSS bundle should not be empty");
+
+  /* ---------------------------------------------------------------------
+   * (a) The shipped stylesheet contains Dawnform's own CSS and nothing else.
+   *     Comments are stripped first: the file documents the consumer's import
+   *     snippet in prose, which is not the same as shipping those imports.
+   * ------------------------------------------------------------------- */
+  const shippedRaw = readFileSync(join(packageDir, "dist", "library", "styles.css"), "utf8");
+  const shipped = shippedRaw.replace(/\/\*[\s\S]*?\*\//g, "");
+  const forbidden = [
+    ["a Tailwind reset selector", /\*,(\s*::?(after|before|backdrop)\b)/],
+    ["Tailwind's html/:host reset", /(^|[\s,{}])html\s*,?\s*:host/],
+    ["a body selector", /(^|[\s,{}])body\s*[,{]/],
+    ["a HeroUI keyframes rule", /@keyframes\s+heroui-/],
+    ["HeroUI component rules", /\.(button|badge|typography|sheet|modal|radio|switch|tabs)--[a-z]/],
+    ["an @import of tailwindcss", /@import\s+["']tailwindcss["']/],
+    ["an @import of @heroui/styles", /@import\s+["']@heroui\/styles["']/],
+  ];
+  for (const [label, pattern] of forbidden) {
+    assert.ok(!pattern.test(shipped), `shipped styles.css must not contain ${label}`);
+  }
+  assert.ok(/\.card-surface/.test(shipped), "shipped stylesheet should still carry Dawnform's own component class");
+  assert.ok(/@source\s+["']\.\/index\.js["']/.test(shipped),
+    "shipped stylesheet should point @source at the built JS that ships beside it");
+  assert.ok(!/@import/.test(shipped), "shipped stylesheet must not @import anything");
+
+  /* ---------------------------------------------------------------------
+   * (b) @source works: utilities that exist only inside Dawnform's components
+   *     (arbitrary values, absent from the fixture's own source) are generated
+   *     by the CONSUMER's Tailwind. If @source failed to resolve relative to
+   *     the stylesheet in node_modules, these rules would be missing.
+   * ------------------------------------------------------------------- */
+  const fixtureSource = readdirSync(join(appDir, "src"))
+    .map((name) => readFileSync(join(appDir, "src", name), "utf8"))
+    .join("\n");
+  const libraryOnlyUtilities = ["max-h-[52vh]", "pt-[12vh]"];
+  for (const utility of libraryOnlyUtilities) {
+    assert.ok(!fixtureSource.includes(utility),
+      `${utility} must not appear in the fixture's own source, or this assertion proves nothing`);
+    const escaped = utility.replace(/[[\]]/g, (char) => `\\${char}`);
+    assert.ok(consumerCss.includes(`.${escaped}`),
+      `consumer CSS should contain .${utility}, generated from Dawnform's JS via @source`);
+  }
+
+  /* ---------------------------------------------------------------------
+   * (c) The consumer's own page styles survive, with no competing body rule
+   *     arriving from Dawnform (see the body-selector check above).
+   * ------------------------------------------------------------------- */
+  const bodyRules = [...consumerCss.matchAll(/(?:^|[}{,])\s*body\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  // Lightning CSS minifies `rgb(18, 52, 86)` to `#123456`; accept either spelling.
+  const sentinel = /rgb\(\s*18,\s*52,\s*86\s*\)|#123456/i;
+  assert.ok(bodyRules.length > 0, "the consumer's own body rule should survive the build");
+  assert.ok(bodyRules.some((decls) => sentinel.test(decls)),
+    "the consumer's own body background should survive the build");
+  const competing = bodyRules.filter((decls) => /background/.test(decls) && !sentinel.test(decls));
+  assert.equal(competing.length, 0,
+    `no body rule may compete with the consumer's background; found ${JSON.stringify(competing)}`);
+  assert.ok(/\[data-skin="glass"\]\s*\.dawnform-canvas/.test(shipped),
+    "Glass gradients should ship on the opt-in canvas class, not on body");
 
   console.log("✓ packed-package consumer smoke passed: isolated install, artifact contents, TypeScript declarations, public component APIs, and Vite production build");
 } finally {

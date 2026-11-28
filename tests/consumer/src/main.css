@@ -1,0 +1,15 @@
+/*
+ * The consumer's own CSS, in the order Dawnform requires: Tailwind first, then
+ * HeroUI, then the package's source stylesheet. This app's Tailwind compiles
+ * all three — Dawnform ships no precompiled utilities.
+ */
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "dawnform/styles.css";
+
+/* The host owns its own page chrome. Dawnform's stylesheet must not restyle
+   `body`; this exact rule is asserted after the production build. */
+body {
+  margin: 0;
+  background-color: rgb(18, 52, 86);
+}
