@@ -491,7 +491,22 @@ aria(
     [...code].filter(([, t]) => /<EmptyState\b/.test(t)).length >= 3,
   "EmptyState exists and is reused across pages",
 );
-aria("RM reduced-motion", /prefers-reduced-motion/.test(css), "reduced-motion guard present in the stylesheet");aria("W14 html-title", !/<title>\s*kit\s*<\/title>/.test(html), `document title is “${(html.match(/<title>([^<]*)</) ?? [])[1]}”`);
+aria("RM reduced-motion", /prefers-reduced-motion/.test(css), "reduced-motion guard present in the stylesheet");
+// Every mention of the class (comments included) is checked for a real declaration block,
+// so prose alone cannot satisfy this.
+const cssBare = maskComments(css);
+const shippedMotionRule = [...cssBare.matchAll(/\.dawnform-reduce-motion/g)].some((match) => {
+  const open = cssBare.indexOf("{", match.index);
+  const close = cssBare.indexOf("}", open);
+  if (open < 0 || close < 0) return false;
+  const body = cssBare.slice(open, close);
+  return body.includes("animation-duration") && body.includes("transition-duration");
+});
+aria(
+  "RM opt-in class",
+  shippedMotionRule,
+  "the stylesheet ships the .dawnform-reduce-motion rule collapsing animation and transition durations",
+);aria("W14 html-title", !/<title>\s*kit\s*<\/title>/.test(html), `document title is “${(html.match(/<title>([^<]*)</) ?? [])[1]}”`);
 report.checks.aria = ariaChecks;
 
 /* 5. content honesty */

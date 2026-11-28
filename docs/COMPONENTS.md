@@ -72,11 +72,11 @@ in that order, in your main CSS file:
 ```
 
 That file contains only Dawnform's own CSS: the skin token blocks, the `--chart-1…5` palette,
-`--accent-text` and its `@theme` mapping, the `.card-surface` treatments, and an `@source` directive
-that points your Tailwind at the package's built JS so the utility classes inside Dawnform's
-components get generated. It defines no `html`, `body` or `:root` layout rules, so it cannot restyle
-your page. (Measured on this repository: 12,239 bytes, versus roughly 521 KB for the old precompiled
-stylesheet.)
+`--accent-text` and its `@theme` mapping, the `.card-surface` treatments, the opt-in motion class, and
+an `@source` directive that points your Tailwind at the package's built JS so the utility classes
+inside Dawnform's components get generated. It defines no `html`, `body` or `:root` layout rules, so it
+cannot restyle your page. (Measured on this repository: 13,325 bytes, versus roughly 521 KB for the old
+precompiled stylesheet.)
 
 Optionally, add the canvas class to `<body>` for Dawnform's page background, which is where the Glass
 skin's gradients live:
@@ -97,12 +97,31 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-Two package-level behaviours to know about, both scoped to the skin you opt into: Brutalism sets
-`border-radius: 0` on every element, and the reduced-motion freeze the demo uses is app-level, so copy
-that block from `src/index.css` if you want it. All components use Dawnform/HeroUI CSS tokens and
+Two package-level behaviours to know about, both scoped to something you opt into: Brutalism sets
+`border-radius: 0` on every element, and motion collapses only when you apply the
+`dawnform-reduce-motion` class (see [Motion](#motion)). All components use Dawnform/HeroUI CSS tokens and
 Tailwind utility classes; they are not intended to work unstyled. The package build emits
 `dist/library/index.js`, `dist/library/styles.css`, and declarations under `dist/types/`
 (`npm run build:lib`).
+
+### Motion
+
+Reduced motion is opt-in: the package ships the class, your app decides when it applies it. Wire it to
+the operating-system preference once, at your entry point:
+
+```tsx
+const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+const apply = () =>
+  document.documentElement.classList.toggle("dawnform-reduce-motion", query.matches);
+apply();
+query.addEventListener("change", apply);
+```
+
+With that class on `<html>` — or on any wrapper you choose — Dawnform's animations and transitions
+collapse to near-instant (`0.01ms`, single iteration, `scroll-behavior: auto`). Until the class is
+present, nothing changes: a shipped page-wide `@media (prefers-reduced-motion)` block would also
+restyle animations Dawnform does not own, which is why it is a class instead. The demo runs the three
+lines above from `src/lib/motion.ts`.
 
 ## Components and contracts
 
@@ -260,6 +279,8 @@ option. Use this when the choice changes a value or view mode without switching 
 | `StatBlock` | Required text `label` and `value`; compact label/value pair. |
 | `ProgressRow` | Required `label` and numeric `percent`; optional formatted `value`. Use a percent in the 0–100 range and provide a textual value when the number alone is ambiguous. |
 | `PersonAvatar` | `person: { initials: string }`; optional `size: "sm" | "md" | "lg"` (default `"sm"`). Exported `PersonAvatarProps` documents the prop shape. The decorative avatar is not a substitute for adjacent readable identity text. |
+| `Skeleton` | Optional `className` Tailwind utilities for size and shape; defaults to a full-width 16px bar. Renders `aria-hidden`: it is decoration, so announce the pending state on the region that owns the data. |
+| `SkeletonText` | Optional `lines` (1–8, default 3) and `className`. Stacked text bars with a shorter last line. Also `aria-hidden`; pair it with a `role="status"` region carrying an `sr-only` message. |
 
 ```tsx
 <SectionCard title="Monthly revenue" description="Compared with the previous period.">
@@ -271,7 +292,17 @@ option. Use this when the choice changes a value or view mode without switching 
   description="Try a different status or clear the search."
   action={{ label: "Clear filters", onPress: clearFilters }}
 />
+
+<div role="status" aria-live="polite">
+  <span className="sr-only">Loading invoices…</span>
+  <Skeleton className="h-4 w-40" />
+  <SkeletonText lines={3} />
+</div>
 ```
+
+`Skeleton` and `SkeletonText` draw the shape; the surrounding region does the announcing. Do not put a
+skeleton over content that is already synchronous — a placeholder that never resolves is worse than no
+placeholder.
 
 ### Chart suite
 

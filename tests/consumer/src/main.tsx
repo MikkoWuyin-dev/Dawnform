@@ -8,6 +8,8 @@ import {
   Field,
   Notice,
   SectionCard,
+  Skeleton,
+  SkeletonText,
   ThemeProvider,
   WorkspaceLayout,
   type DataGridProps,
@@ -98,6 +100,14 @@ function ConsumerApp() {
         <p>Built from the packed package, with consumer-owned rows, columns, and cell actions.</p>
         <SectionCard title="Work queue" description={`${items.length} sample items`}>
           <DataGrid {...gridProps} />
+        </SectionCard>
+        <SectionCard title="Queue loading" description="Skeleton shapes ship from the package entry.">
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <Skeleton className="size-10 rounded-full" />
+            <div style={{ flex: 1 }}>
+              <SkeletonText lines={3} />
+            </div>
+          </div>
         </SectionCard>
         </div>
       </WorkspaceLayout>

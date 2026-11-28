@@ -23,7 +23,7 @@ The substitute is a two-tier instrument, both tiers in-repo and both runnable by
 
 | Tier | File | What it actually measures |
 | --- | --- | --- |
-| 1 · cascade | `scripts/qaaudit.mjs` | WCAG contrast computed from the **real CSS token cascade** (parses `src/index.css`, resolves `var()`/`color-mix()`/`@layer`, composites translucent paints), plus minimum font sizes, dead-control scans, copy-honesty scans, and 15 source invariants |
+| 1 · cascade | `scripts/qaaudit.mjs` | WCAG contrast computed from the **real CSS token cascade** (parses `src/index.css` and inlines its `@import`s — today that pulls in Tailwind, `@heroui/styles` and the shipped `src/styles/dawnform.css`; resolves `var()`/`color-mix()`/`@layer`, composites translucent paints), plus minimum font sizes, dead-control scans, copy-honesty scans, and 15 source invariants |
 | 2 · DOM | `scripts/qadom.mjs` | Vite SSR-builds `src/qa-entry.tsx`, **mounts every route in jsdom**, asserts structural ARIA + interaction *outcomes*, then runs **axe-core** on all 21 routes |
 
 `npm run qa` runs both in `--strict` mode (exit 1 on any failure).

@@ -70,7 +70,7 @@ app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its
 ```
 
 ```tsx
-import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "@mikkowuyin-dev/dawnform";
+import { EmptyState, SectionCard, Segmented, Sheet, Skeleton, ThemeProvider } from "@mikkowuyin-dev/dawnform";
 ```
 
 Charts are a separate entry, so a consumer who never charts never installs Recharts:
@@ -100,7 +100,7 @@ two redirects (`/mail`, `/chat`) and a `*` catch-all; the QA harness mounts the 
 | --- | --- | --- |
 | Dashboard | `/` | Overview / Sales / Expenses / Monthly tabs with real panels, 4 KPI cards, sales area chart, traffic donut, employees table |
 | Orders | `/orders` | Summary stats, search, status + date-range filters, detail **Sheet** with a nested refund Sheet, filtered CSV export |
-| Tracker | `/tracker` | Tag filters, To Do / In Progress / Completed kanban columns, assignees, subtask progress |
+| Tracker | `/tracker` | Tag filters, To Do / In Progress / Completed kanban columns with drag-and-drop and keyboard move buttons, live-region announcements, new-task composer, assignees, subtask progress |
 | New | `/new` | Create order / task / report form layout |
 | Mail | `/mail` → `/mail/inbox`, `/mail/:folder`, `/mail/:folder/:threadId` | Folders, searchable thread list, reading pane, reply/forward, compose **Sheet**, attachments, archive/trash/delete-forever with inline confirm, live unread badge |
 | Chat | `/chat` → `/chat/assistant-showcase`, `/chat/library`, `/chat/explore`, `/chat/:threadId` | AI thread with reasoning, grouped tool calls, approval card, sources, attachments, simulated streaming, model picker |
@@ -191,6 +191,34 @@ Three bugs caught while testing:
 - Test selector lesson: `[aria-hidden]` matched the backdrop, not the drag handle — the handle now
   carries `data-sheet-handle`.
 
+### Loading states — skeletons
+
+Routes are lazy, so their chunk downloads behind a skeleton shaped like the page that is arriving:
+KPI rows and a chart for `/` and `/analytics`, a three-column board for `/tracker`, a table for the
+record pages, panes for mail and chat (`src/components/page-skeleton.tsx`). The shapes come from two
+primitives shipped in the package:
+
+```tsx
+import { Skeleton, SkeletonText } from "@mikkowuyin-dev/dawnform";
+
+<div role="status" aria-live="polite">
+  <span className="sr-only">Loading invoices…</span>
+  <Skeleton className="h-4 w-40" />
+  <SkeletonText lines={3} />
+</div>
+```
+
+The shapes are `aria-hidden` decoration; the region that owns the data does the announcing. The chat
+thread reuses the same primitive while a reply is pending.
+
+### Motion
+
+The package ships motion, not motion policy. `.dawnform-reduce-motion` collapses Dawnform's animations
+and transitions to near-instant, and your application decides when to apply it: this demo follows the
+operating-system preference from `src/lib/motion.ts` (class on `<html>`, kept in sync through
+`matchMedia` change events). Details and the consumer snippet are in
+[`docs/COMPONENTS.md`](docs/COMPONENTS.md#motion).
+
 ### Skins
 
 Four token-based skins in `src/lib/skins.ts` + `src/styles/dawnform.css`: **Default**, **Glass**,
@@ -205,9 +233,10 @@ Four token-based skins in `src/lib/skins.ts` + `src/styles/dawnform.css`: **Defa
 
 Two cascade gotchas learned the hard way:
 
-1. `bg-background` is a **utility**, so it beats any `@layer components` override. The page canvas
-   therefore lives on `body` (`background-color: var(--background)`), and Glass layers its gradients
-   there. The app shell root carries no background class at all.
+1. `bg-background` is a **utility**, so it beats any `@layer components` override. The page canvas is
+   therefore an opt-in class (`.dawnform-canvas`, applied to `<body>` in this demo) rather than a
+   `body` rule in the shipped stylesheet, and Glass layers its gradients on that class. The app shell
+   root carries no background class at all.
 2. Recharts accepts CSS vars directly (`stroke="var(--accent)"`), so charts re-tint per skin —
    hardcoding hex values silently breaks every non-default skin.
 
@@ -228,15 +257,18 @@ src/
     ai/                        conversation rail, message blocks, prompt input
     crm/                       pipeline, deals, contacts, accounts views
     widgets.tsx                KpiCard, SectionCard, Delta, EmptyState, …
+    skeleton.tsx               Skeleton + SkeletonText (shipped primitives)
+    page-skeleton.tsx          route-shaped loading screens (demo-only)
   data/                        deterministic fixtures (dashboard, mail, chat, crm, …)
   lib/
     analytics-range.ts         730-day history + bucketing
     csv.ts                     single CSV path for every export
     theme.tsx                  light/dark + skin, persisted
+    motion.ts                  maps prefers-reduced-motion onto the opt-in class
     *-store.ts                 module-level stores (useSyncExternalStore)
   pages/*.tsx                  17 lazy-loaded routes
-  index.css                    demo-only CSS (chrome, canvas opt-in, reduced motion)
-  styles/dawnform.css          tokens + component classes, shipped as the package stylesheet
+  index.css                    demo-only CSS (chrome, shortcuts); no page-wide motion override
+  styles/dawnform.css          tokens, component classes and the motion opt-in class — shipped as the package stylesheet
 scripts/                       2 QA instruments + 15 Playwright suites
 docs/                          progress report, provenance notes, audits, screenshots
 ```
@@ -313,8 +345,9 @@ jsdom, asserts **38 interaction outcomes** (an action must change state, not jus
 
 The Playwright browser suite is run with `npm run test:e2e`. It starts its own Vite server and checks
 keyboard navigation, command-palette focus restoration, invite validation and disclosure, dashboard
-search, segmented-control arrow behavior, sheet focus containment/restoration, mobile navigation, and
-horizontal overflow at desktop and phone widths. Shared component accessibility contracts are
+search, segmented-control arrow behavior, sheet focus containment/restoration, mobile navigation,
+horizontal overflow at desktop and phone widths, kanban moves by keyboard and by drag (including the
+live-region announcement), and the reduced-motion opt-in. Shared component accessibility contracts are
 documented in [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md). Install Chromium once with
 `npx playwright install chromium`; CI installs the same browser and runs the suite automatically.
 The screenshot scripts in `scripts/shot*.mjs` remain optional and require a running app.

@@ -5,6 +5,7 @@ import { skins } from "../lib/skins";
 import { useTheme } from "../lib/theme";
 import { pushToast } from "../lib/toast-store";
 import { Sheet } from "../components/sheet";
+import { Skeleton, SkeletonText } from "../components/skeleton";
 
 export default function KitPage() {
   const { skin, setSkin, theme, toggle } = useTheme();
@@ -172,9 +173,18 @@ export default function KitPage() {
 
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-sm font-semibold text-foreground">Skeletons</h2>
-          <div className="h-4 w-1/3 animate-pulse rounded-lg bg-surface-secondary" />
-          <div className="h-10 w-full animate-pulse rounded-xl bg-surface-secondary" />
-          <div className="h-10 w-5/6 animate-pulse rounded-xl bg-surface-secondary" />
+          <p className="text-xs text-muted">
+            Shapes match the content that lands. Announced by the region that owns the data, not by the shape.
+          </p>
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-10 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-3 w-1/3" />
+              <SkeletonText lines={2} />
+            </div>
+          </div>
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-5/6 rounded-xl" />
         </div>
       </div>
 

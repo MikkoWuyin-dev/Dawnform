@@ -49,21 +49,9 @@
 /* --------------------------------------------------------------------------
  * Motion
  * --------------------------------------------------------------------------
- * Everything in the app animates for 120–500ms; for people who ask their OS
- * for less motion, collapse it to near-instant rather than merely shortening
- * it — the 0.15s library defaults still read as movement.
- *
- * Demo-level on purpose: this is a page-wide `*` override, so it stays out of
- * the package stylesheet where it would silently restyle a host application.
- * Copy this block into your own CSS if you want the same behaviour.
+ * The reduced-motion rules are no longer duplicated here. The package
+ * stylesheet ships them as the opt-in `.dawnform-reduce-motion` class, and the
+ * demo applies that class to <html> whenever the OS asks for less motion
+ * (src/lib/motion.ts, called from src/main.tsx). A consumer can use the same
+ * class; nothing page-wide is forced on them.
  */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}

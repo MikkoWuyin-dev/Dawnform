@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "./components/app-shell";
 import { RouteErrorBoundary } from "./components/route-error-boundary";
+import { PageSkeleton } from "./components/page-skeleton";
 
 const DashboardPage = lazy(() => import("./pages/dashboard"));
 const OrdersPage = lazy(() => import("./pages/orders"));
@@ -21,27 +22,13 @@ const SettingsPage = lazy(() => import("./pages/settings"));
 const HelpPage = lazy(() => import("./pages/help"));
 const NotFoundPage = lazy(() => import("./pages/not-found"));
 
-function RouteFallback() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="h-9 w-56 animate-pulse rounded-xl bg-surface-secondary" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-secondary" />
-        ))}
-      </div>
-      <div className="h-80 animate-pulse rounded-2xl bg-surface-secondary" />
-    </div>
-  );
-}
-
 export default function App() {
   const { pathname } = useLocation();
   return (
     <AppShell>
       {/* Keyed by pathname so navigating away from a broken route clears the error. */}
       <RouteErrorBoundary resetKey={pathname}>
-      <Suspense fallback={<RouteFallback />}>
+      <Suspense fallback={<PageSkeleton pathname={pathname} />}>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/orders" element={<OrdersPage />} />
