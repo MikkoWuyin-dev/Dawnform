@@ -30,6 +30,8 @@ on:
 permissions:
   contents: read
   packages: write
+  # Read-only: needed to confirm the Quality gates run for this commit passed.
+  actions: read
 
 concurrency:
   group: publish-package
@@ -54,6 +56,24 @@ jobs:
         run: |
           if [ "${{ inputs.confirm }}" != "yes" ]; then
             echo "::error::Confirmation word must be exactly 'yes' (got '${{ inputs.confirm }}')."
+            exit 1
+          fi
+
+      # Only publish a commit that already passed the full Quality gates
+      # (build, lint, QA, consumer smoke, browser E2E). This workflow itself runs
+      # only the consumer smoke, so without this check a red main could ship.
+      - name: Require a green Quality gates run for this exact commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha="${{ github.sha }}"
+          result=$(gh api \
+            "repos/${{ github.repository }}/actions/workflows/quality.yml/runs?head_sha=$sha&branch=main&event=push&per_page=1" \
+            --jq '.workflow_runs[0] | if . == null then "none" else "\(.status)/\(.conclusion)" end')
+          echo "Quality gates for $sha on main: $result"
+          if [ "$result" != "completed/success" ]; then
+            echo "::error::Quality gates for $sha is '$result', not completed/success. Wait for it, re-run it, or fix main before publishing."
             exit 1
           fi
 

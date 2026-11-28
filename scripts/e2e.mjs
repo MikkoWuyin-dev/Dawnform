@@ -201,6 +201,11 @@ try {
   await menuTrigger.click();
   const menu = page.getByRole("dialog", { name: "Navigation" });
   await menu.waitFor({ state: "visible" });
+  // The sheet moves focus inside on open; wait for that before driving Tab, so
+  // the wrap assertion below never races the sheet's own initial focus.
+  await page.waitForFunction(
+    () => document.querySelector('[role="dialog"][aria-label="Navigation"]')?.contains(document.activeElement) === true,
+  );
   const focusableSelector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
   const focusables = menu.locator(focusableSelector).filter({ visible: true });
   const logOutButton = menu.getByRole("button", { name: "Log out" });

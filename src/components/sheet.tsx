@@ -141,12 +141,16 @@ export function Sheet({
   useEffect(() => {
     if (!open) return;
     restoreFocus.current = document.activeElement as HTMLElement | null;
-    const t = window.setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-      (first ?? panelRef.current)?.focus();
-    }, 60);
+    // Move focus in synchronously. The panel is already in the DOM when this
+    // effect runs. A delayed move (0.2.0 used a 60 ms timer) could land after the
+    // user, or a test, had already focused something inside the sheet, and pull
+    // focus back to the first control.
+    const panel = panelRef.current;
+    if (panel && !panel.contains(document.activeElement)) {
+      const first = panel.querySelector<HTMLElement>(FOCUSABLE);
+      (first ?? panel).focus();
+    }
     return () => {
-      window.clearTimeout(t);
       restoreFocus.current?.focus?.();
     };
   }, [open]);
