@@ -46,10 +46,14 @@ export default defineConfig({
     outDir: "dist/library",
     emptyOutDir: false,
     lib: {
-      entry: resolve(import.meta.dirname, "src/lib/index.ts"),
+      // Two entries: the main API, and the Recharts-backed chart suite. Charts
+      // stay on their own entry so `index.js` never imports recharts.
+      entry: {
+        index: resolve(import.meta.dirname, "src/lib/index.ts"),
+        charts: resolve(import.meta.dirname, "src/lib/charts.ts"),
+      },
       formats: ["es"],
-      fileName: "index",
-      cssFileName: "styles",
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: { external },
   },

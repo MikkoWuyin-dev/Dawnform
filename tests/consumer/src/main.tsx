@@ -11,7 +11,7 @@ import {
   ThemeProvider,
   WorkspaceLayout,
   type DataGridProps,
-} from "dawnform";
+} from "@mikkowuyin-dev/dawnform";
 import {
   type ColumnDef,
   getCoreRowModel,

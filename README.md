@@ -51,12 +51,13 @@ Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 
 ## Reusable component package
 
-Dawnform now has an explicit library entry point at `src/lib/index.ts`, with a generated ESM bundle,
-type declarations, and a stylesheet shipped as **source CSS**. The first public surface focuses on
-theme-aware, reusable primitives and chart examples; fixture-bound pages and app-specific stateful
-components are kept out of the package API. It is an evolving 0.x API and is **not yet published to
-npm**. See [`docs/COMPONENTS.md`](docs/COMPONENTS.md) for install instructions, exports, examples,
-peer requirements, and API boundaries.
+Dawnform's library is `@mikkowuyin-dev/dawnform` (0.2.0), a scoped package published to **GitHub
+Packages**. It has two entry points — `.` for the primitives and `./charts` for the nine-chart suite
+— plus a stylesheet shipped as **source CSS**. Fixture-bound pages and app-specific stateful
+components stay out of the package API. The 0.x API is evolving and **has not been published yet**;
+the instructions below are what publishing will require. See
+[`docs/COMPONENTS.md`](docs/COMPONENTS.md) for exports, examples, peer requirements and API
+boundaries.
 
 The package bundles neither Tailwind nor HeroUI, because the consuming app already has both. Your
 app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its components use:
@@ -65,12 +66,23 @@ app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its
 /* your main CSS, in this order */
 @import "tailwindcss";
 @import "@heroui/styles";
-@import "dawnform/styles.css";
+@import "@mikkowuyin-dev/dawnform/styles.css";
 ```
 
 ```tsx
-import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "dawnform";
+import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "@mikkowuyin-dev/dawnform";
 ```
+
+Charts are a separate entry, so a consumer who never charts never installs Recharts:
+
+```tsx
+import { RevenueArea, retentionSeries } from "@mikkowuyin-dev/dawnform/charts";
+```
+
+`react`, `react-dom`, `@heroui/react`, `@heroui/styles`, `@tanstack/react-table` and `tailwindcss`
+are peers; `recharts` is an **optional** peer needed only for `./charts`. `@tanstack/react-virtual`
+and `lucide-react` are the only regular dependencies. Installing the package alone pulls no
+demo-only tooling — no `react-router-dom`, no `@tailwindcss/vite`.
 
 Add `class="dawnform-canvas"` to `<body>` if you want Dawnform's page background (the Glass skin's
 gradients live there). The stylesheet defines no `html`, `body` or `:root` layout rules, so it will
@@ -329,7 +341,7 @@ Original instrumented audit: [`docs/UX-AUDIT-2026-11-26.md`](docs/UX-AUDIT-2026-
    Filter selects need explicit `value`/`onChange`; uncontrolled `defaultValue` is fine for forms.
 5. **Table** is `Table.ScrollContainer > Table.Content > Header/Body > Row > Cell`
    (`isRowHeader` on the first column). No `Table` without `Table.Content`.
-6. **Import order in CSS is load-bearing:** `tailwindcss` → `@heroui/styles` → `dawnform/styles.css`.
+6. **Import order in CSS is load-bearing:** `tailwindcss` → `@heroui/styles` → `@mikkowuyin-dev/dawnform/styles.css`.
 7. **Avoid duplicate React** (`resolve.dedupe`) or you get "Invalid hook call" at runtime, which SSR
    will *not* catch.
 

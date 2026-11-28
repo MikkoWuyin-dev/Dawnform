@@ -1,4 +1,7 @@
-/* Datasets for the chart suite. Plain arrays so Recharts stays dumb. */
+/* Datasets owned by the chart suite. Plain arrays so Recharts stays dumb.
+   These live inside the library tree (not src/data) because exported chart
+   components use them as their 30D defaults; importing demo fixtures from
+   src/data would drag app data into the published bundle. */
 
 export const revenueByMonth = [
   { month: "Jan", revenue: 42_400, target: 38_000 },

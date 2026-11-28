@@ -4,23 +4,24 @@
 
 Dawnform holds two things that share one `package.json`. First, a demo workspace app —
 `src/pages/`, `src/App.tsx`, `src/main.tsx`, `src/data/`, `src/lib/*-store.ts` — deployed to
-Vercel at `dawnform.vercel.app`. Second, a reusable component library whose only public entry
-point is `src/lib/index.ts`, built by `npm run build:lib` into `dist/library` and `dist/types`.
+Vercel at `dawnform.vercel.app`. Second, a reusable component library whose public entry points are
+`src/lib/index.ts` (primitives) and `src/lib/charts.ts` (the Recharts-backed chart suite), built by
+`npm run build:lib` into `dist/library` and `dist/types`.
 One build produces both, but only the library half is installed by outside consumers, so a
-mistake reachable from that entry leaves the repository and lands in someone else's app.
+mistake reachable from those entries leaves the repository and lands in someone else's app.
 
 ## The boundary rule
 
-Code reachable from `src/lib/index.ts` must never import from `src/pages/`, `src/data/`,
-`src/lib/*-store.ts`, `src/App.tsx`, `src/main.tsx`, or `react-router-dom` — whatever is
-reachable from that entry is bundled for consumers, so such an import ships demo screens,
-fixture data, demo routing, and demo-only dependencies into the consumer's app.
+Code reachable from either public entry (`src/lib/index.ts` or `src/lib/charts.ts`) must never
+import from `src/pages/`, `src/data/`, `src/lib/*-store.ts`, `src/App.tsx`, `src/main.tsx`, or
+`react-router-dom` — whatever is reachable from those entries is bundled for consumers, so such an
+import ships demo screens, fixture data, demo routing, and demo-only dependencies into the
+consumer's app. Chart datasets live in `src/components/charts/chart-data.ts` for this reason: the
+demo imports them from the library, never the reverse.
 
-Known exception, to be removed rather than imitated: `src/components/charts/` imports four
-fixture arrays from `src/data/chart-data.ts`.
-
-Before changing the library, confirm reachability by following imports from `src/lib/index.ts`;
-nothing outside `src/components/` and `src/lib/` should be reachable.
+Before changing the library, confirm reachability by following imports from both entries; nothing
+outside `src/components/` and `src/lib/` should be reachable. Note also that `./charts` is the only
+entry allowed to reach `recharts` — the main entry must stay free of it.
 
 ## Definition of done
 

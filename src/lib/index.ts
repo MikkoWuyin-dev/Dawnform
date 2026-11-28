@@ -1,7 +1,12 @@
 /**
  * Public Dawnform component API.
- * Import `dawnform/styles.css` once in your application entry point: the JS
- * bundle ships no CSS import, and consumers compile the stylesheet themselves.
+ *
+ * Import `@mikkowuyin-dev/dawnform/styles.css` once in your application entry
+ * point: the JS bundle ships no CSS import, and consumers compile the
+ * stylesheet themselves.
+ *
+ * Charts (and their Recharts dependency) live on the `./charts` entry so this
+ * bundle stays free of Recharts. See `./charts.ts`.
  */
 export { DataGrid, type DataGridProps } from "../components/data-grid";
 export { Sheet, type SheetProps } from "../components/sheet";
@@ -19,20 +24,6 @@ export {
   StatBlock,
 } from "../components/widgets";
 export { PersonAvatar, type PersonAvatarProps } from "../components/person-avatar";
-export {
-  AdoptionRadar,
-  ChannelBars,
-  GoalsRadial,
-  OrdersComposed,
-  RevenueArea,
-  RetentionLines,
-  SegmentTreemap,
-  SpendScatter,
-  TrafficDonut,
-  retentionSeries,
-  spendSeries,
-  type SeriesMode,
-} from "../components/charts";
 export {
   DEFAULT_SKIN,
   skins,

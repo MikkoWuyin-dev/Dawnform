@@ -19,7 +19,7 @@ import {
 } from "../components/charts";
 import { KpiCard, SectionCard } from "../components/widgets";
 import { topPages } from "../data/mock";
-import { goalCompletion } from "../data/chart-data";
+import { goalCompletion } from "../components/charts/chart-data";
 import { buildRangeData, compact, RANGES, type Range } from "../lib/analytics-range";
 import { downloadCsv } from "../lib/csv";
 
