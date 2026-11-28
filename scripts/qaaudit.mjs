@@ -495,17 +495,45 @@ aria("RM reduced-motion", /prefers-reduced-motion/.test(css), "reduced-motion gu
 // Every mention of the class (comments included) is checked for a real declaration block,
 // so prose alone cannot satisfy this.
 const cssBare = maskComments(css);
-const shippedMotionRule = [...cssBare.matchAll(/\.dawnform-reduce-motion/g)].some((match) => {
-  const open = cssBare.indexOf("{", match.index);
-  const close = cssBare.indexOf("}", open);
-  if (open < 0 || close < 0) return false;
-  const body = cssBare.slice(open, close);
-  return body.includes("animation-duration") && body.includes("transition-duration");
-});
+const motionCollapseAt = (selector, from = 0) =>
+  [...cssBare.matchAll(new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))]
+    .filter((match) => match.index >= from)
+    .some((match) => {
+      const open = cssBare.indexOf("{", match.index);
+      const close = cssBare.indexOf("}", open);
+      if (open < 0 || close < 0) return false;
+      const body = cssBare.slice(open, close);
+      return body.includes("animation-duration") && body.includes("transition-duration");
+    });
 aria(
   "RM opt-in class",
-  shippedMotionRule,
+  motionCollapseAt(".dawnform-reduce-motion"),
   "the stylesheet ships the .dawnform-reduce-motion rule collapsing animation and transition durations",
+);
+// The CSS-only companion must sit inside a prefers-reduced-motion block, or it would collapse
+// motion for everyone; "after the first such block" is not enough, so the ranges are matched.
+const motionMediaRanges = [];
+for (const media of cssBare.matchAll(/@media[^{]*prefers-reduced-motion:\s*reduce[^{]*\{/g)) {
+  let depth = 1;
+  let index = media.index + media[0].length;
+  while (index < cssBare.length && depth > 0) {
+    if (cssBare[index] === "{") depth += 1;
+    else if (cssBare[index] === "}") depth -= 1;
+    index += 1;
+  }
+  motionMediaRanges.push([media.index, index]);
+}
+const followOsClass = [...cssBare.matchAll(/\.dawnform-respect-reduced-motion/g)].some(
+  (match) =>
+    motionMediaRanges.some(([from, to]) => match.index > from && match.index < to) &&
+    motionCollapseAt(".dawnform-respect-reduced-motion", match.index) &&
+    cssBare.indexOf("{", match.index) <
+      (motionMediaRanges.find(([from, to]) => match.index > from && match.index < to)?.[1] ?? 0),
+);
+aria(
+  "RM follow-OS class",
+  followOsClass,
+  "the stylesheet ships .dawnform-respect-reduced-motion with its declarations inside a prefers-reduced-motion block",
 );aria("W14 html-title", !/<title>\s*kit\s*<\/title>/.test(html), `document title is “${(html.match(/<title>([^<]*)</) ?? [])[1]}”`);
 report.checks.aria = ariaChecks;
 

@@ -338,3 +338,22 @@
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Companion for hosts that would rather delegate the decision to the operating
+   system: put `dawnform-respect-reduced-motion` on <html> (or any wrapper) once
+   and Dawnform's motion collapses only while `prefers-reduced-motion: reduce`
+   matches — no script, no listener. Use this OR the class above, not both:
+
+     <html class="dawnform-respect-reduced-motion">      CSS only
+     <html class="dawnform-reduce-motion">               your app decides  */
+@media (prefers-reduced-motion: reduce) {
+  .dawnform-respect-reduced-motion,
+  .dawnform-respect-reduced-motion *,
+  .dawnform-respect-reduced-motion *::before,
+  .dawnform-respect-reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -21,8 +21,9 @@ automated.
   stateful outcomes use an appropriate live region. Empty states explain what happened and offer a
   recovery path.
 - **Motion and contrast:** every animation and transition a component ships must collapse under the
-  opt-in `.dawnform-reduce-motion` class (the demo applies it from `prefers-reduced-motion`; see
-  [`COMPONENTS.md`](./COMPONENTS.md#motion)). A loop or a slide that survives that class is a defect.
+  opt-in classes — `.dawnform-reduce-motion` and the CSS-only `.dawnform-respect-reduced-motion`
+  (the demo applies the first from `prefers-reduced-motion`; see
+  [`COMPONENTS.md`](./COMPONENTS.md#motion)). A loop or a slide that survives both is a defect.
   Do not rely on color alone. Meet the contrast checks in `npm run qa` across every skin and theme.
 
 ## Component-specific contracts

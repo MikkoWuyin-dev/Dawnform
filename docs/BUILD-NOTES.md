@@ -108,6 +108,19 @@ console errors, alongside `mailtest`, `gridtest`, `cmdtest` and `sheettest`.
 
 The Playwright suites require a local Chromium (`npx playwright install chromium`).
 
+## Publishing the package
+
+`.github/workflows/publish.yml` (Actions → *Publish package* → **Run workflow**) is the only supported way to publish; it is manual-only and refuses to run off `main`.
+
+| Mode | What it does | Needs |
+| --- | --- | --- |
+| `publish` | Builds on the runner and uploads to GitHub Packages with the workflow's `GITHUB_TOKEN` | nothing — no personal token |
+| `pack` | Builds on the runner and attaches the `.tgz` to the run (kept 7 days) | a token only at the moment someone publishes the file by hand |
+
+Both modes run `npm ci` and the packed-consumer smoke first, and both stop if the version in `package.json` is already published — a version number can never be reused, so a re-publish means bumping the version.
+
+**Why it is not done from a phone.** `npm run build:lib` starts with `tsc`, and TypeScript 7 ships a native compiler that resolves its binary as `@typescript/typescript-${process.platform}-${process.arch}`. That resolves to `@typescript/typescript-android-arm64` on Android, and TypeScript publishes 20 platform packages with no Android build — so the build fails before Vite runs, even though Vite 8's bundler (Rolldown) *does* ship an Android arm64 binding. Build on a runner, then publish there or publish the downloaded tarball.
+
 ## Refreshing screenshots
 
 Start the dev server, then run these from `docs/` so the files land in `docs/shots/`:
