@@ -75,7 +75,7 @@ That file contains only Dawnform's own CSS: the skin token blocks, the `--chart-
 `--accent-text` and its `@theme` mapping, the `.card-surface` treatments, the opt-in motion class, and
 an `@source` directive that points your Tailwind at the package's built JS so the utility classes
 inside Dawnform's components get generated. It defines no `html`, `body` or `:root` layout rules, so it
-cannot restyle your page. (Measured on this repository: 13,325 bytes, versus roughly 521 KB for the old
+cannot restyle your page. (Measured on this repository: 14,173 bytes, versus roughly 521 KB for the old
 precompiled stylesheet.)
 
 Optionally, add the canvas class to `<body>` for Dawnform's page background, which is where the Glass
@@ -106,8 +106,21 @@ Tailwind utility classes; they are not intended to work unstyled. The package bu
 
 ### Motion
 
-Reduced motion is opt-in: the package ships the class, your app decides when it applies it. Wire it to
-the operating-system preference once, at your entry point:
+Reduced motion is opt-in, and there are two ways to opt in. Use one or the other.
+
+| Class | Placement | Behaviour |
+| --- | --- | --- |
+| `dawnform-respect-reduced-motion` | `<html>` or any wrapper | Pure CSS: motion collapses while `prefers-reduced-motion: reduce` matches. No script, no listener. |
+| `dawnform-reduce-motion` | `<html>` or any wrapper | Your app decides: motion collapses whenever the class is present, whatever the OS setting is. |
+
+The CSS-only option is the shortest path:
+
+```html
+<html class="dawnform-respect-reduced-motion">
+```
+
+If the app already tracks the preference itself — a settings toggle, a stored choice — drive the
+second class instead:
 
 ```tsx
 const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -117,11 +130,10 @@ apply();
 query.addEventListener("change", apply);
 ```
 
-With that class on `<html>` — or on any wrapper you choose — Dawnform's animations and transitions
-collapse to near-instant (`0.01ms`, single iteration, `scroll-behavior: auto`). Until the class is
-present, nothing changes: a shipped page-wide `@media (prefers-reduced-motion)` block would also
-restyle animations Dawnform does not own, which is why it is a class instead. The demo runs the three
-lines above from `src/lib/motion.ts`.
+Either way Dawnform's animations and transitions collapse to near-instant (`0.01ms`, a single
+iteration, `scroll-behavior: auto`). Nothing changes until a class is present: a blanket
+`@media (prefers-reduced-motion)` rule that reached every element of your page would also restyle
+animations Dawnform does not own. The demo uses the JavaScript form (`src/lib/motion.ts`).
 
 ## Components and contracts
 

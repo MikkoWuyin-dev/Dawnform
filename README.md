@@ -213,10 +213,11 @@ thread reuses the same primitive while a reply is pending.
 
 ### Motion
 
-The package ships motion, not motion policy. `.dawnform-reduce-motion` collapses Dawnform's animations
-and transitions to near-instant, and your application decides when to apply it: this demo follows the
-operating-system preference from `src/lib/motion.ts` (class on `<html>`, kept in sync through
-`matchMedia` change events). Details and the consumer snippet are in
+The package ships motion, not motion policy. Two opt-in classes collapse Dawnform's animations and
+transitions to near-instant: `dawnform-respect-reduced-motion` does it in pure CSS while the OS asks
+for less motion, and `dawnform-reduce-motion` does it whenever your app decides to add the class. The
+demo uses the second, following the operating-system preference from `src/lib/motion.ts` (class on
+`<html>`, kept in sync through `matchMedia` change events). Details and both snippets are in
 [`docs/COMPONENTS.md`](docs/COMPONENTS.md#motion).
 
 ### Skins
