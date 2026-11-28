@@ -35,7 +35,7 @@ copy or assets are reproduced.
 
 | Capability | Implementation |
 | --- | --- |
-| Design-system skins (Glass / Mauve / Brutalism) | `[data-skin]` token blocks in `src/index.css` |
+| Design-system skins (Glass / Mauve / Brutalism) | `[data-skin]` token blocks in `src/styles/dawnform.css` (the file shipped as the package stylesheet) |
 | Generic `DataGrid` renderer — sorting headers, pinning, virtualized rows, scroll affordance | `src/components/data-grid.tsx`; consumes a typed TanStack `Table<TData>` instance |
 | Employee directory example — filters, selection, bulk actions, CSV | `src/components/employee-directory-grid.tsx`; demo adapter over the generic renderer |
 | Command palette (⌘K) | `src/components/command-palette.tsx` |

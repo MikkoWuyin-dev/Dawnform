@@ -223,6 +223,83 @@ try {
   await menu.waitFor({ state: "hidden" });
   assert.equal(await menuTrigger.evaluate((el) => el === document.activeElement), true, "closing the sheet should restore focus to its trigger");
 
+  // The tracker is a kanban board: cards move between columns with the keyboard and with
+  // drag and drop, each move is announced, and a task created from a column's "+" keeps
+  // that column without inventing a tag from the column id.
+  // Desktop viewport: at phone widths the board stacks into one column, so a cross-column
+  // drag cannot have both ends on screen at once (the move buttons are the mobile path).
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto(`${baseURL}/tracker`, { waitUntil: "networkidle" });
+  const columnCards = (id) => `document.querySelector('section[aria-labelledby="tracker-column-${id}"]')?.querySelectorAll("article").length ?? -1`;
+  assert.equal(await page.evaluate(columnCards("todo")), 2, "To Do should start with two cards");
+  await page.getByRole("button", { name: "Move Rework invite acceptance to In Progress" }).click();
+  await page.waitForFunction(`(${columnCards("progress")}) === 3`, undefined, { timeout: 5000 });
+  assert.equal(await page.evaluate(columnCards("todo")), 1, "the moved card should leave To Do");
+  assert.equal(
+    await page.evaluate(() => document.querySelector('[role="status"][aria-live="polite"]')?.textContent?.trim()),
+    "Moved Rework invite acceptance to In Progress.",
+    "a keyboard move should be announced in the live region",
+  );
+
+  await page
+    .locator('section[aria-labelledby="tracker-column-todo"] article')
+    .first()
+    .dragTo(page.locator('section[aria-labelledby="tracker-column-done"]'));
+  await page.waitForFunction(
+    () => document.querySelector('section[aria-labelledby="tracker-column-done"]')?.textContent?.includes("Align empty states"),
+    undefined,
+    { timeout: 5000 },
+  );
+  assert.equal(await page.evaluate(columnCards("todo")), 0, "the dragged card should leave To Do");
+
+  await page.getByRole("button", { name: "Add to Completed" }).click();
+  await page.getByPlaceholder("Task title").fill("Regression probe");
+  await page.getByRole("button", { name: "Add task", exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector('section[aria-labelledby="tracker-column-done"]')?.textContent?.includes("Regression probe"),
+    undefined,
+    { timeout: 5000 },
+  );
+  const tagFilters = await page.locator("main button").allInnerTexts();
+  assert.ok(
+    !tagFilters.some((label) => label.trim() === "done"),
+    `the column id must not become a tag filter: ${tagFilters.join(", ")}`,
+  );
+
+  await page.getByRole("button", { name: "Add to Completed" }).click();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), undefined, { timeout: 5000 });
+  await page.getByRole("button", { name: "New task", exact: true }).click();
+  assert.match(
+    await page.locator('[role="dialog"]').innerText(),
+    /Adding to To Do/,
+    "cancelling with Escape must not leak the remembered column into the next composer",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), undefined, { timeout: 5000 });
+
+  // Reduced motion is opt-in through the package's class, applied by the demo from the OS
+  // preference; the stylesheet must not force it on the host with a page-wide media query.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.classList.contains("dawnform-reduce-motion")),
+    true,
+    "the demo should opt into the reduced-motion class when the OS asks for less motion",
+  );
+  const reducedTransition = await page.evaluate(() => {
+    const element = document.querySelector("main button, main a");
+    return element ? parseFloat(getComputedStyle(element).transitionDuration) : Number.NaN;
+  });
+  assert.ok(reducedTransition <= 0.001, `transitions should collapse to near-instant, got ${reducedTransition}s`);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.classList.contains("dawnform-reduce-motion")),
+    false,
+    "without the OS preference the reduced-motion class should be absent",
+  );
+
   assert.deepEqual(pageErrors, [], `uncaught browser errors: ${pageErrors.join(" | ")}`);
 
   // Storage access can throw even when the localStorage property exists (privacy-restricted context).
@@ -244,7 +321,7 @@ try {
   assert.deepEqual(restrictedErrors, [], `theme should work when storage access is denied: ${restrictedErrors.join(" | ")}`);
   await restrictedPage.close();
 
-  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, DataGrid sorting/virtualization, mobile table scroll cues, 360/390/720/1440px layout, focus indicator, and denied-storage theme");
+  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, DataGrid sorting/virtualization, mobile table scroll cues, 360/390/720/1440px layout, focus indicator, denied-storage theme, kanban moves (keyboard + drag), and reduced-motion opt-in");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");

@@ -314,3 +314,27 @@
     border-radius: calc(var(--radius) * 1.25);
   }
 }
+
+/* ---------------------------- motion, opt-in ------------------------------ */
+
+/* Dawnform components animate for 120–300ms. A host that wants to honour the
+   operating system's "reduce motion" setting applies this class — usually to
+   <html> — and the motion collapses to near-instant rather than merely
+   shortening, because a 0.15s default still reads as movement:
+
+     <html class="dawnform-reduce-motion">
+
+   It is a class, not a page-wide `@media (prefers-reduced-motion: reduce)`
+   query, on purpose: stylesheet rules that reach every element of the host page
+   would silently restyle animations Dawnform does not own. The demo wires the
+   media query to the class in src/lib/motion.ts; a consumer can do the same in
+   three lines, or set the class on a wrapper instead. */
+.dawnform-reduce-motion,
+.dawnform-reduce-motion *,
+.dawnform-reduce-motion *::before,
+.dawnform-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

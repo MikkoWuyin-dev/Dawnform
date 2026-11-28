@@ -27,6 +27,7 @@ import {
   toggleReaction,
 } from "../../lib/chat-store";
 import { Markdownish } from "./markdown-ish";
+import { Skeleton } from "../skeleton";
 
 const messageText = (message: ChatMessage): string =>
   message.blocks
@@ -376,13 +377,9 @@ export function ThinkingRow() {
       </span>
       <div className="flex flex-1 flex-col gap-2 pt-1">
         <span className="text-xs text-muted">Thinking…</span>
-        {[0.9, 0.7, 0.5].map((scale, i) => (
-          <div
-            key={i}
-            className="h-3 animate-pulse rounded bg-surface-tertiary"
-            style={{ width: `${scale * 100}%`, maxWidth: "28rem", animationDelay: `${i * 140}ms` }}
-          />
-        ))}
+        <Skeleton className="h-3 w-[90%] max-w-[28rem]" />
+        <Skeleton className="h-3 w-[70%] max-w-[28rem]" />
+        <Skeleton className="h-3 w-[50%] max-w-[28rem]" />
       </div>
     </div>
   );

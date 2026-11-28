@@ -25,6 +25,12 @@ export {
 } from "../components/widgets";
 export { PersonAvatar, type PersonAvatarProps } from "../components/person-avatar";
 export {
+  Skeleton,
+  SkeletonText,
+  type SkeletonProps,
+  type SkeletonTextProps,
+} from "../components/skeleton";
+export {
   DEFAULT_SKIN,
   skins,
   isSkinId,

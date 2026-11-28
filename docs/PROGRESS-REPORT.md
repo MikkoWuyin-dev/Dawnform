@@ -46,7 +46,7 @@ Shell: sidebar + top bar + mobile drawer, dark mode, responsive at 390px and 144
 Default, **Glass**, **Mauve**, **Brutalism** — selected from the header or by typing the name into
 the command palette.
 
-A skin is nothing but a `[data-skin="…"]` block in `src/index.css` that redefines CSS variables
+A skin is nothing but a `[data-skin="…"]` block in `src/styles/dawnform.css` that redefines CSS variables
 (`--accent`, `--surface*`, `--background`, `--border`, `--radius`, `--border-width`,
 `--surface-shadow`). No component knows a skin exists, so there is zero per-skin markup:
 
@@ -195,7 +195,7 @@ src/components/sheet.tsx       snap points, drag-to-dismiss, nesting
 src/components/data-grid.tsx   TanStack Table + Virtual
 src/components/command-palette.tsx
 src/components/charts/         chart-frame (chrome) + 9 chart components
-src/index.css                  skin token blocks, canvas gradients
+src/styles/dawnform.css        skin token blocks (shipped) + src/index.css demo chrome
 scripts/*.mjs                  9 Playwright verification suites
 docs/shots/*.png                 screenshots of every route, skin and viewport
 README.md                      build notes + gotchas
