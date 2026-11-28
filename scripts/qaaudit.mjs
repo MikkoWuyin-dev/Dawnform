@@ -392,7 +392,7 @@ const src = (f) => code.get(f) ?? "";
 const toastStore = src("src/lib/toast-store.ts");
 const rail = src("src/components/ai/conversation-rail.tsx");
 const chatStore = src("src/lib/chat-store.ts");
-const grid = src("src/components/data-grid.tsx");
+const grid = src("src/components/employee-directory-grid.tsx");
 
 aria(
   "C8 tabs-need-panels",
@@ -451,7 +451,7 @@ const FILTERABLE_LISTS = [
   "src/pages/orders.tsx",
   "src/pages/finances.tsx",
   "src/pages/dashboard.tsx",
-  "src/components/data-grid.tsx",
+  "src/components/employee-directory-grid.tsx",
   "src/components/crm/contacts-view.tsx",
   "src/components/crm/accounts-view.tsx",
 ];

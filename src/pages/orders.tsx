@@ -9,6 +9,7 @@ import {
   Select,
   Table,
 } from "@heroui/react";
+import { HorizontalScrollHint } from "../components/horizontal-scroll-hint";
 import { PersonAvatar } from "../components/person-avatar";
 import { Sheet } from "../components/sheet";
 import { downloadCsv } from "../lib/csv";
@@ -189,8 +190,13 @@ export default function OrdersPage() {
           </Select>
         </div>
 
+        <HorizontalScrollHint id="orders-table-scroll-hint" />
         <Table>
-          <Table.ScrollContainer>
+          <Table.ScrollContainer
+            aria-describedby="orders-table-scroll-hint"
+            tabIndex={0}
+            className="focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
             <Table.Content aria-label="Orders" className="min-w-[720px]">
               <Table.Header>
                 <Table.Column isRowHeader>Order ID</Table.Column>

@@ -29,9 +29,13 @@ automated.
 | --- | --- |
 | `Sheet` | Dialog has an accessible title; initial focus enters the sheet; Tab and Shift+Tab wrap; Escape closes the topmost sheet; close restores focus; nested sheets preserve stack/scroll-lock behavior. |
 | `Segmented` | `radiogroup` has an `ariaLabel`; exactly the selected radio has `aria-checked="true"` and `tabIndex=0`; arrow keys and Home/End move focus and selection. |
+| `Field` | Visible label is associated with the control via supplied `id`; apply the render-prop attributes to the actual input. Description and error IDs are combined in `aria-describedby`; invalid and required state is reflected on the control. |
+| `Notice` | Persistent routine feedback uses `role="status"`/polite; urgent danger feedback uses `role="alert"`/assertive. Avoid repeated announcements for static content. |
+| `WorkspaceLayout` | Header/main landmarks are semantic; provide a useful label for sidebar navigation and consumer-owned mobile navigation. |
+| `CommandMenu` | Consumer commands appear as labelled listbox options in named groups; arrow keys and Enter operate the active option, Escape closes, and focus returns to the opener. Keep command ids unique within the menu. |
 | Command palette | Named modal dialog; input is a combobox; listbox options expose active descendant/selection; Escape closes and focus returns to the opener; no-results state is announced. |
 | Menus and dropdowns | Trigger has a name; open/close and item selection work with keyboard; selected items expose their checked/selected state. |
-| DataGrid | Headers expose sort state; selection is announced; bulk actions are keyboard reachable; filtering has a usable empty state. |
+| DataGrid | Headers expose sort state; the table scroll region is keyboard reachable and describes its horizontal-scroll cue; row selection/state is exposed; consumer cells/actions and empty states remain accessible. |
 
 ## Verification
 

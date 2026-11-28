@@ -1,12 +1,17 @@
 {
   "name": "dawnform",
   "version": "0.1.0",
-  "description": "Dawnform \u2014 an original open-source workspace UI kit built on HeroUI v3",
+  "description": "Dawnform — an original open-source workspace UI kit built on HeroUI v3",
   "license": "MIT",
   "type": "module",
   "main": "./dist/library/index.js",
   "types": "./dist/types/lib/index.d.ts",
-  "files": ["dist/library", "dist/types", "README.md", "LICENSE"],
+  "files": [
+    "dist/library",
+    "dist/types",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": {
       "types": "./dist/types/lib/index.d.ts",
@@ -14,7 +19,9 @@
     },
     "./styles.css": "./dist/library/styles.css"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "peerDependencies": {
     "@heroui/react": "^3.2.8",
     "lucide-react": "^1.80.0",
@@ -33,6 +40,7 @@
     "qa:tokens": "node scripts/qaaudit.mjs",
     "qa:dom": "node scripts/qadom.mjs",
     "test:e2e": "node scripts/e2e.mjs",
+    "test:consumer": "npm run build:lib && node scripts/consumer-smoke.mjs",
     "verify": "npm run build && npm run lint && npm run qa"
   },
   "dependencies": {
@@ -42,23 +50,23 @@
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.28",
     "lucide-react": "^1.80.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.7",
-    "recharts": "^3.11.1",
+    "recharts": "^3.0.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.0",
     "axe-core": "^4.14.1",
     "jsdom": "^31.0.1",
     "oxlint": "^1.90.0",
     "playwright": "^1.65.1",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.4.0"
   },
   "homepage": "https://dawnform.vercel.app",
   "repository": {
