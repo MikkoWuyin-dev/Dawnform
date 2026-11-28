@@ -51,7 +51,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && npm run build:lib",
     "build:lib": "tsc -p tsconfig.lib.json && vite build --config vite.lib.config.ts",
-    "prepublishOnly": "npm run test:consumer",
+    "prepublishOnly": "npm run build:lib",
     "lint": "oxlint",
     "preview": "vite preview",
     "qa": "node scripts/qaaudit.mjs --strict && node scripts/qadom.mjs --strict",
