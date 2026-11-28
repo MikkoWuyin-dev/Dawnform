@@ -18,7 +18,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import "dawnform/styles.css";
+import "./main.css";
 
 type WorkItem = {
   id: string;

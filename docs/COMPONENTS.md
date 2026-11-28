@@ -16,11 +16,40 @@ its exports.
 npm install github:MikkoWuyin-dev/Dawnform
 ```
 
-It peers on React 19, HeroUI v3, Lucide React, and Recharts. Import the bundled stylesheet once from
-your app entry point. It includes Dawnform's token/theme layers, HeroUI styles, and utility output.
+It peers on React 19, HeroUI v3, Lucide React, and Recharts.
+
+### Stylesheet setup
+
+**Dawnform ships source CSS, not compiled output. Your app's Tailwind v4 compiles it.** Dawnform
+deliberately does not bundle Tailwind or HeroUI: a second copy of either would arrive later in the
+cascade and override your own utilities, your HeroUI theme variables, and your `body` styles.
+
+Your app needs Tailwind CSS v4 and the HeroUI stylesheet, and imports Dawnform's stylesheet third —
+in that order, in your main CSS file:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "dawnform/styles.css";
+```
+
+That file contains only Dawnform's own CSS: the skin token blocks, the `--chart-1…5` palette,
+`--accent-text` and its `@theme` mapping, the `.card-surface` treatments, and an `@source` directive
+that points your Tailwind at the package's built JS so the utility classes inside Dawnform's
+components get generated. It defines no `html`, `body` or `:root` layout rules, so it cannot restyle
+your page. (Measured on this repository: 12,239 bytes, versus roughly 521 KB for the old precompiled
+stylesheet.)
+
+Optionally, add the canvas class to `<body>` for Dawnform's page background, which is where the Glass
+skin's gradients live:
+
+```html
+<body class="dawnform-canvas">
+```
+
+Then import components normally. The JS bundle imports no CSS — the stylesheet is yours to place:
 
 ```tsx
-import "dawnform/styles.css";
 import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "dawnform";
 
 createRoot(document.getElementById("root")!).render(
@@ -30,11 +59,12 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-The stylesheet is global and includes base styles. If the host application already imports HeroUI or
-Tailwind globals, check reset/token interactions rather than blindly importing both sets. All
-components use Dawnform/HeroUI CSS tokens and Tailwind utility classes; they are not intended to work
-unstyled. The package build emits `dist/library/index.js`, `dist/library/styles.css`, and declarations
-under `dist/types/` (`npm run build:lib`).
+Two package-level behaviours to know about, both scoped to the skin you opt into: Brutalism sets
+`border-radius: 0` on every element, and the reduced-motion freeze the demo uses is app-level, so copy
+that block from `src/index.css` if you want it. All components use Dawnform/HeroUI CSS tokens and
+Tailwind utility classes; they are not intended to work unstyled. The package build emits
+`dist/library/index.js`, `dist/library/styles.css`, and declarations under `dist/types/`
+(`npm run build:lib`).
 
 ## Components and contracts
 

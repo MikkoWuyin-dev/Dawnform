@@ -1,8 +1,8 @@
 /**
  * Public Dawnform component API.
- * Import `dawnform/styles.css` once in your application entry point.
+ * Import `dawnform/styles.css` once in your application entry point: the JS
+ * bundle ships no CSS import, and consumers compile the stylesheet themselves.
  */
-import "../index.css";
 export { DataGrid, type DataGridProps } from "../components/data-grid";
 export { Sheet, type SheetProps } from "../components/sheet";
 export { Field, type FieldProps, type FieldControlProps } from "../components/field";
