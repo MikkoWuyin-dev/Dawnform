@@ -30,7 +30,7 @@ import {
   goalCompletion,
   retentionCohorts,
   spendVsRevenue,
-} from "../../data/chart-data";
+} from "./chart-data";
 import type { Range, RangeData } from "../../lib/analytics-range";
 import { axisStyle, ChartTooltip, chartPalette } from "./chart-frame";
 

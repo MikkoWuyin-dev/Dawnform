@@ -1,0 +1,13 @@
+/*
+ * Charts-entry consumer: proves that a consumer can install the package WITH
+ * recharts and use `@mikkowuyin-dev/dawnform/charts`, while the main entry stays
+ * Recharts-free for everyone else.
+ */
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@mikkowuyin-dev/dawnform/styles.css";
+
+body {
+  margin: 0;
+  background-color: rgb(24, 40, 56);
+}

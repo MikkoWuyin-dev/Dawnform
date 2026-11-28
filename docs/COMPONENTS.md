@@ -8,15 +8,53 @@ Pages and fixture-bound application flows are intentionally not exported.
 
 ## Install, build, and import
 
-The package is available from this repository; **it is not yet published to npm**. Installing from
-GitHub runs the package's `prepare` script, which builds the library artifacts before npm installs
-its exports.
+`@mikkowuyin-dev/dawnform` is scoped for **GitHub Packages**, which requires the scope to equal the
+lowercase GitHub owner. It is at 0.2.0 and **has not been published yet**; the steps below are what
+publishing will require.
 
-```bash
-npm install github:MikkoWuyin-dev/Dawnform
+### Installing from GitHub Packages
+
+The consuming app needs an `.npmrc` line mapping the scope to GitHub's registry, and a GitHub token
+with `read:packages` supplied through an environment variable. Never commit a real token, and never
+commit an `.npmrc` that contains one.
+
+```ini
+# .npmrc
+@mikkowuyin-dev:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-It peers on React 19, HeroUI v3, Lucide React, and Recharts.
+```bash
+export NODE_AUTH_TOKEN=...   # GitHub token with read:packages
+npm install @mikkowuyin-dev/dawnform
+```
+
+Peer requirements: React 19, HeroUI v3 (`@heroui/react` and `@heroui/styles`), Tailwind CSS v4, and
+`@tanstack/react-table` (the DataGrid renders a table instance you create). `recharts` is an
+**optional** peer, needed only for the `./charts` entry. `@tanstack/react-virtual` and
+`lucide-react` are the only regular dependencies, so installing the package alone pulls no
+demo-only tooling.
+
+### Charts are a separate entry
+
+The nine chart components plus `retentionSeries`, `spendSeries` and the `SeriesMode` type live on
+`@mikkowuyin-dev/dawnform/charts`. The main entry never imports Recharts, so install it only if you
+use charts:
+
+```bash
+npm install recharts
+```
+
+```tsx
+import { buildRangeData, type Range } from "@mikkowuyin-dev/dawnform";
+import { RevenueArea, retentionSeries, type SeriesMode } from "@mikkowuyin-dev/dawnform/charts";
+
+const range: Range = "30D";
+const data = buildRangeData(range);
+```
+
+`buildRangeData`, `Range` and `RangeData` stay on the main entry: that module generates the
+analytics windows itself and imports no chart library.
 
 ### Stylesheet setup
 
@@ -30,7 +68,7 @@ in that order, in your main CSS file:
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
-@import "dawnform/styles.css";
+@import "@mikkowuyin-dev/dawnform/styles.css";
 ```
 
 That file contains only Dawnform's own CSS: the skin token blocks, the `--chart-1…5` palette,
@@ -50,7 +88,7 @@ skin's gradients live:
 Then import components normally. The JS bundle imports no CSS — the stylesheet is yours to place:
 
 ```tsx
-import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "dawnform";
+import { EmptyState, SectionCard, Segmented, Sheet, ThemeProvider } from "@mikkowuyin-dev/dawnform";
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
@@ -83,7 +121,7 @@ Sorting, filtering, selection, column visibility, grouping, pagination, and pinn
 
 ```tsx
 import { useMemo } from "react";
-import { DataGrid } from "dawnform";
+import { DataGrid } from "@mikkowuyin-dev/dawnform";
 import {
   getCoreRowModel,
   getSortedRowModel,
@@ -274,7 +312,7 @@ in browser local storage. It renders children unchanged; it does not add a visua
 Also exported: `skins`, `Skin`, `SkinId`, `DEFAULT_SKIN`, and `isSkinId(value)`.
 
 ```tsx
-import { skins, useTheme, type SkinId } from "dawnform";
+import { skins, useTheme, type SkinId } from "@mikkowuyin-dev/dawnform";
 
 function AppearanceMenu() {
   const { theme, toggle, skin, setSkin } = useTheme();

@@ -9,5 +9,5 @@
     "rootDir": "./src",
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo"
   },
-  "include": ["src/lib/index.ts"]
+  "include": ["src/lib/index.ts", "src/lib/charts.ts"]
 }
