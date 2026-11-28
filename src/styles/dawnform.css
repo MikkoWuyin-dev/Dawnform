@@ -20,11 +20,17 @@
  * background (the Glass skin's gradients live there). Nothing else requires it.
  */
 
-/* The built library JS ships next to this stylesheet, so the path resolves to
-   `dist/library/index.js` inside the installed package. Without this the
+/* The built library JS ships next to this stylesheet, so these paths resolve to
+   `dist/library/*.js` inside the installed package. Without them the
    consumer's Tailwind would skip node_modules and every Dawnform utility class
-   would be missing from their CSS. */
+   would be missing from their CSS.
+
+   Every entry needs its own line. `charts.js` is a separate file, and classes
+   used only by charts (tooltip dots, tooltip shadow, donut centre label) were
+   missing in 0.2.0 because only `index.js` was listed. The consumer smoke test
+   now fails if a built `.js` file in dist/library has no matching line. */
 @source "./index.js";
+@source "./charts.js";
 
 @theme inline {
   --color-accent-text: var(--accent-text);

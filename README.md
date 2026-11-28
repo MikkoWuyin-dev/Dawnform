@@ -51,11 +51,11 @@ Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 
 ## Reusable component package
 
-Dawnform's library is `@mikkowuyin-dev/dawnform` (0.2.0), a scoped package published to **GitHub
+Dawnform's library is `@mikkowuyin-dev/dawnform`, a scoped package published to **GitHub
 Packages**. It has two entry points — `.` for the primitives and `./charts` for the nine-chart suite
 — plus a stylesheet shipped as **source CSS**. Fixture-bound pages and app-specific stateful
-components stay out of the package API. `0.2.0` is **published** — tag `v0.2.0`, dist-tag `latest` —
-and the 0.x API is still evolving, so pin the version. See
+components stay out of the package API. The 0.x API is still evolving, so pin the version. Use
+**0.2.1 or later**: 0.2.0 shipped chart styles incomplete (see [`CHANGELOG.md`](CHANGELOG.md)). See
 [`docs/COMPONENTS.md`](docs/COMPONENTS.md) for exports, examples, peer requirements and API
 boundaries, and [`CHANGELOG.md`](CHANGELOG.md) for what each release contains.
 
@@ -72,7 +72,7 @@ The package is scoped to **GitHub Packages**, which needs one `.npmrc` line and 
 
 ```bash
 export NODE_AUTH_TOKEN=...                       # GitHub token with read:packages
-npm install @mikkowuyin-dev/dawnform@0.2.0
+npm install @mikkowuyin-dev/dawnform@0.2.1
 npm install react@^19.0.0 react-dom@^19.0.0 @heroui/react@^3.2.8 @heroui/styles@^3.2.8 \
             @tanstack/react-table@^8.21.3 tailwindcss@^4.3.5
 npm install recharts@^3.0.0                      # only if you import from ./charts
@@ -307,7 +307,7 @@ scripts/                       2 QA instruments + 15 Playwright suites
 docs/                          progress report, provenance notes, audits, screenshots
 ```
 
-Initial JS is ~125 kB gzipped; the chart engine (~110 kB gz) loads only on pages that chart.
+Initial JS is about 198 kB gzipped; the chart engine (about 110 kB gzipped) loads only on pages that chart. (Measured from `npm run build` on 28 November 2026.)
 
 ## State & persistence
 

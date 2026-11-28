@@ -6,6 +6,30 @@ version number is permanent, so every release needs a version bump before the ne
 Numbers in these entries are measured, not estimated: tarball size and file count from
 `npm pack`, install footprint from the packed-consumer test.
 
+## 0.2.1 — 28 November 2026
+
+Fix release. **Do not use 0.2.0 with `./charts`.**
+
+**Fixed**
+
+- Chart styles were incomplete in consuming apps. The shipped stylesheet pointed Tailwind's
+  `@source` at `index.js` only, so classes used only by `charts.js` were never generated: tooltip
+  colour dots rendered at zero size, tooltips lost their shadow, the donut and radial centre label
+  lost its size, and the centre overlay no longer let pointer events through to the chart. The
+  stylesheet now has an `@source` line for every built entry, and the consumer smoke test fails if
+  any built `.js` file is missing one or if chart-only classes are absent from a charts consumer's
+  CSS.
+- `Sheet` moved focus inside after a 60 ms timer, which could pull focus back to the first control
+  after the user had already moved it. Focus now moves in synchronously when the sheet opens, and
+  only if it is not already inside.
+- 0.2.0's entry above listed `PageSkeleton` as a package export. It is demo-only; the package
+  exports `Skeleton` and `SkeletonText`.
+
+**Tooling**
+
+- `Publish package` refuses to run unless the `Quality gates` run for the exact commit on `main`
+  finished green.
+
 ## 0.2.0 — 28 November 2026
 
 First published release. Tagged `v0.2.0` at `535d782`, published by [Publish package run
@@ -27,7 +51,7 @@ First published release. Tagged `v0.2.0` at `535d782`, published by [Publish pac
 
 - DataGrid with column pinning, virtualization and bulk actions; nine-chart suite; ⌘K command
   palette; Sheet with snap points, drag-to-dismiss and nesting; four-skin theming.
-- Skeleton loaders (`Skeleton`, `PageSkeleton`), with `aria-hidden` shapes owned by a
+- Skeleton loaders (`Skeleton`, `SkeletonText`), with `aria-hidden` shapes owned by a
   `role="status"`.
 - Reduced motion as two opt-in classes: `.dawnform-reduce-motion` (the app decides, via
   `matchMedia`) and `.dawnform-respect-reduced-motion` (pure CSS, inside

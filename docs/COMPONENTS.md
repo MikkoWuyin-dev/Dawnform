@@ -9,7 +9,8 @@ Pages and fixture-bound application flows are intentionally not exported.
 ## Install, build, and import
 
 `@mikkowuyin-dev/dawnform` is scoped for **GitHub Packages**, which requires the scope to equal the
-lowercase GitHub owner. It is at 0.2.0 and **published** to GitHub Packages (tag `v0.2.0`, dist-tag `latest`); the
+lowercase GitHub owner. Install **0.2.1 or later**: 0.2.0 is published but its chart styles are
+incomplete (see `CHANGELOG.md`). The
 steps below are what a consuming app needs.
 
 ### Installing from GitHub Packages
