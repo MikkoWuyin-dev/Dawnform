@@ -1,8 +1,8 @@
 # Current audit status
 
 **Status date:** 28 November 2026
-**Codebase:** working tree on `arena/86151db5-dawnform`, based on merged PR #8 (`35ce6fe`).
-**Package:** `@mikkowuyin-dev/dawnform@0.2.0` — publishable, **not published**.
+**Codebase:** `main` at `535d782` (PR #9 and PR #10 merged).
+**Package:** `@mikkowuyin-dev/dawnform@0.2.0` — **published** to GitHub Packages on 28 November 2026.
 
 > This is the current issue/status index. The dated UX and QA reports below are historical snapshots:
 > their measurements and branch references describe the code as it existed on 26 November, not this
@@ -30,14 +30,14 @@
 
 | Item | Status / why it remains open | Next evidence needed |
 | --- | --- | --- |
-| Package publication | **Pending decision:** `0.2.0` is publishable and points at `https://npm.pkg.github.com`, but nothing has been published, and no release workflow, changelog, tag/channel or owner record exists. | Publish with a `write:packages` token when intended; decide tag/channel and add release notes. |
+| Package publication | **Pass:** `0.2.0` is live on `https://npm.pkg.github.com` under dist-tag `latest`, published by the dispatch-only [Publish package run #46160522084](https://github.com/MikkoWuyin-dev/Dawnform/actions/runs/46160522084) from `main` at `535d782` in `publish` mode, with every guard step and the packed-consumer smoke green. `0.2.0` is now frozen; no changelog, git tag or owner record exists yet. | `.github/workflows/publish.yml`; `npm view @mikkowuyin-dev/dawnform@0.2.0 --registry=https://npm.pkg.github.com` |
 | Consumer token scope | **Docs written, choice open:** the install section prescribes an `.npmrc` scope mapping plus `NODE_AUTH_TOKEN` with `read:packages`. Fine-grained vs classic PAT is Michael's call. | Confirm the token type consumers will use; adjust the wording if it changes. |
 | E2E flake | **Unexplained, not reproduced:** one hosted run of PR #8 failed inside `npm run test:e2e` after 29 s; the same commit passed on re-run, and four consecutive local runs passed. The failing log was unreadable from the authoring sandbox (log blob host blocked) and the job API exposes only the exit code. | If it recurs: raise the 30 s dev-server readiness wait, or add a single step-level retry. Both are gate-neutral. |
 | Curated screenshots in the repo | **Open:** the Task 2 before/after captures exist only as local artifacts and are not committed. | Decide whether `docs/shots/` should hold curated captures. |
 | CSS coexistence | **Not fully verified:** the shipped stylesheet now contains only tokens, component classes, the motion class and `@source` — no Tailwind reset, no HeroUI copy, no `html`/`body`/`:root` layout rules — but arbitrary host reset/import orders are untested. | Add host-style integration fixtures before 1.0. |
 | Browser and SSR support | **Not guaranteed:** no browser matrix. The packed consumer server-renders ThemeProvider, Field, Notice, WorkspaceLayout, CommandMenu and the skeleton primitives; overlays, charts, DataGrid hydration and full hydration are unverified. | Define and test a browser matrix and a broader SSR/hydration contract. |
 | Historical W7 loading/error/retry states | **Partially closed:** lazy routes now have route-shaped skeletons, and the chat's pending reply is a real asynchronous boundary. Fixture data is still synchronous, so no fake loading states were added to it. | Revisit when page data becomes asynchronous; then specify error, retry and empty states per surface. |
-| Deep-link/deployment check | **Manual:** Vercel builds the demo from `devDependencies`, and builds have been green, but a human has not confirmed `/`, `/analytics` and `/employees` render on the current preview. | Eyeball the preview deployment before publishing. |
+| Deep-link/deployment check | **Pass:** Vercel builds the demo from `devDependencies`; `/`, `/analytics` and `/employees` were confirmed rendering on the preview, which closes the devDependencies question. | Vercel preview deployments |
 
 ## Historical reports
 

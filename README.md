@@ -54,10 +54,43 @@ Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 Dawnform's library is `@mikkowuyin-dev/dawnform` (0.2.0), a scoped package published to **GitHub
 Packages**. It has two entry points — `.` for the primitives and `./charts` for the nine-chart suite
 — plus a stylesheet shipped as **source CSS**. Fixture-bound pages and app-specific stateful
-components stay out of the package API. The 0.x API is evolving and **has not been published yet**;
-the instructions below are what publishing will require. See
+components stay out of the package API. `0.2.0` is **published** — tag `v0.2.0`, dist-tag `latest` —
+and the 0.x API is still evolving, so pin the version. See
 [`docs/COMPONENTS.md`](docs/COMPONENTS.md) for exports, examples, peer requirements and API
-boundaries.
+boundaries, and [`CHANGELOG.md`](CHANGELOG.md) for what each release contains.
+
+### Installing
+
+The package is scoped to **GitHub Packages**, which needs one `.npmrc` line and a token with
+`read:packages`. Nothing else about the package is hosted privately.
+
+```ini
+# .npmrc
+@mikkowuyin-dev:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+```bash
+export NODE_AUTH_TOKEN=...                       # GitHub token with read:packages
+npm install @mikkowuyin-dev/dawnform@0.2.0
+npm install react@^19.0.0 react-dom@^19.0.0 @heroui/react@^3.2.8 @heroui/styles@^3.2.8 \
+            @tanstack/react-table@^8.21.3 tailwindcss@^4.3.5
+npm install recharts@^3.0.0                      # only if you import from ./charts
+```
+
+Confirm the install without a browser — this is the check the packed-consumer test performs:
+
+```bash
+node --input-type=module -e "import('@mikkowuyin-dev/dawnform').then(m => console.log(Object.keys(m).length, 'exports'))"
+# 22 exports
+```
+
+Four things that trip up automated installs, stated once:
+
+- **ESM only.** `exports` declares an `import` condition and no `require`; `require('@mikkowuyin-dev/dawnform')` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `import`, or a bundler that does.
+- **No `@source` for you to write.** The shipped `styles.css` carries `@source "./index.js"` beside the built entry, so your Tailwind already scans the package's components. Adding your own `@source` for this package is redundant.
+- **SSR-safe.** The packed-consumer test server-renders the main entry and production-builds both a main-entry and a charts-entry app.
+- **Peers are yours to provide.** React, HeroUI, Tailwind CSS and (optionally) Recharts are peers; the package bundles none of them and has two runtime dependencies, `@tanstack/react-virtual` and `lucide-react`.
 
 The package bundles neither Tailwind nor HeroUI, because the consuming app already has both. Your
 app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its components use:
@@ -73,7 +106,7 @@ app's Tailwind v4 compiles Dawnform's stylesheet and generates the utilities its
 import { EmptyState, SectionCard, Segmented, Sheet, Skeleton, ThemeProvider } from "@mikkowuyin-dev/dawnform";
 ```
 
-Charts are a separate entry, so a consumer who never charts never installs Recharts:
+Charts are a separate entry (11 exports), so a consumer who never charts never installs Recharts:
 
 ```tsx
 import { RevenueArea, retentionSeries } from "@mikkowuyin-dev/dawnform/charts";
