@@ -1,0 +1,135 @@
+name: Publish package
+
+# Manual only, and only from main. Nothing here runs on a normal push or PR.
+#
+# Two modes, because this package cannot be built on every machine (TypeScript 7
+# ships a native compiler with no Android build, so it cannot be built on a
+# phone in Termux):
+#   publish — build on the runner and publish straight to GitHub Packages.
+#   pack    — build on the runner and upload the packed .tgz as an artifact, so
+#             it can be published by hand afterwards (`npm publish ./file.tgz`
+#             skips lifecycle scripts, so no toolchain is needed to do that).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "publish = upload to GitHub Packages; pack = build a downloadable .tgz only"
+        type: choice
+        options: [pack, publish]
+        default: pack
+      dist_tag:
+        description: "npm dist-tag (latest is what a plain npm install resolves)"
+        type: choice
+        options: [latest, next]
+        default: latest
+      confirm:
+        description: "Type yes to confirm. A published version number can never be reused."
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-package
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Refuse to run anywhere but main
+        run: |
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            echo "::error::This workflow only publishes from main (got ${{ github.ref_name }})."
+            exit 1
+          fi
+
+      - name: Require the confirmation word
+        run: |
+          if [ "${{ inputs.confirm }}" != "yes" ]; then
+            echo "::error::Confirmation word must be exactly 'yes' (got '${{ inputs.confirm }}')."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          # Only the package's own scope is pointed at GitHub Packages; every
+          # other dependency still comes from the public npm registry.
+          scope: "@mikkowuyin-dev"
+
+      # Fail in seconds, not minutes: a version number can never be reused, so
+      # confirm this one is still free before installing or building anything.
+      - name: Refuse to overwrite an existing version
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          echo "Local version: $version"
+          if out=$(npm view "@mikkowuyin-dev/dawnform@$version" version \
+              --registry=https://npm.pkg.github.com 2>&1); then
+            echo "::error::$version is already published and a version number can never be reused. Bump the version first."
+            exit 1
+          fi
+          case "$out" in
+            *E404*|*"is not in this registry"*|*"not found"*)
+              echo "$version is not published yet — continuing."
+              ;;
+            *)
+              echo "::error::Could not confirm whether $version exists. Not publishing blind."
+              echo "$out"
+              exit 1
+              ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      # The same gate CI runs on every push. It runs on the runner, so nobody
+      # waits on it; delete this step if you would rather publish on the
+      # strength of the Quality gates run alone.
+      - run: npm run test:consumer
+
+      - name: Build the tarball
+        if: inputs.mode == 'pack'
+        run: npm pack --silent
+
+      - name: Upload the tarball (pack mode)
+        if: inputs.mode == 'pack'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dawnform-tarball
+          path: mikkowuyin-dev-dawnform-*.tgz
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Publish to GitHub Packages (publish mode)
+        if: inputs.mode == 'publish'
+        run: npm publish --tag "${{ inputs.dist_tag }}"
+
+      - name: Summary
+        run: |
+          {
+            if [ "${{ inputs.mode }}" = "publish" ]; then
+              echo "### Published \`@mikkowuyin-dev/dawnform@$VERSION\`"
+              echo
+              echo "- dist-tag: \`${{ inputs.dist_tag }}\`"
+              echo "- registry: https://npm.pkg.github.com"
+              echo "- Confirm with: \`npm view @mikkowuyin-dev/dawnform@$VERSION --registry=https://npm.pkg.github.com\`"
+            else
+              echo "### Packed \`@mikkowuyin-dev/dawnform@$VERSION\`"
+              echo
+              echo "The tarball is attached to this run as the artifact \`dawnform-tarball\` (kept 7 days)."
+              echo
+              echo "Publish it from any machine with npm: \`npm publish ./mikkowuyin-dev-dawnform-$VERSION.tgz --registry=https://npm.pkg.github.com\` — publishing a tarball does not run lifecycle scripts."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
