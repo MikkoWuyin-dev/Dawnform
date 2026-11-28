@@ -6,7 +6,7 @@ page.on("pageerror", (e) => errors.push("PAGEERROR: " + e.message.slice(0, 200))
 page.on("console", (m) => { if (m.type() === "error") errors.push("CONSOLE: " + m.text().slice(0, 200)); });
 
 const ROW = "div.absolute.left-0.flex.w-full";
-const SCROLL = "div.max-h-\\[560px\\]";
+const SCROLL = '[role="table"][aria-label="Employee directory"]';
 
 await page.goto("http://localhost:5173/employees", { waitUntil: "networkidle" });
 await page.waitForTimeout(900);

@@ -2,19 +2,23 @@
 
 **Repository:** <https://github.com/MikkoWuyin-dev/Dawnform> · **Live demo:** <https://dawnform.vercel.app>
 
-**Dawnform** is an original, open-source workspace UI kit built on the Apache-2.0 HeroUI v3 library,
-Recharts, TanStack and React Router. It ships a Dashboard, Mail, Chat, CRM, Finances, Billing,
-Auth, Marketing and a component kit, with a **DataGrid** (pinning, virtualization, bulk actions),
-a **9-chart suite**, a **⌘K command palette**, a **Sheet** (snap points, drag-to-dismiss, nesting)
-and a **four-skin theming system** (Default / Glass / Mauve / Brutalism).
+**Dawnform** is an original, open-source, React-first workspace UI kit in active development, built
+on the Apache-2.0 HeroUI v3 library, Recharts, TanStack and React Router. Its goal is a cohesive,
+reusable system for workspace and admin applications. The repository includes a Dashboard, Mail,
+Chat, CRM, Finances, Billing, Auth and Marketing demo, plus a **DataGrid** (pinning, virtualization,
+bulk actions), a **9-chart suite**, a **⌘K command palette**, a **Sheet** (snap points,
+drag-to-dismiss, nesting) and a **four-skin theming system** (Default / Glass / Mauve / Brutalism).
+The installable component API is an early 0.x subset and is growing; see the
+[product scope and public API inventory](docs/PRODUCT-SCOPE.md).
 
 Dawnform is an independent project. No HeroUI Pro package, extracted source or gated asset is
 included, and there is no paywall circumvention. It is **not affiliated with or endorsed by HeroUI
 or NextUI Inc.**
 
-> **What this is:** a high-fidelity demo/template and a showcase of component craft, theming and
-> QA. Every dataset is a deterministic fixture, mutations persist to `localStorage`, and sending
-> mail / streaming chat / signing in are local mocks. There is no backend.
+> **Current implementation status:** the workspace app is also Dawnform's living example and
+> regression surface. Its datasets are deterministic fixtures, mutations persist to `localStorage`,
+> and sending mail / streaming chat / signing in are local mocks. There is no backend or production
+> authentication service; this repo is a UI kit and demonstration app, not a deployed SaaS backend.
 
 ![Dashboard](docs/shots/dashboard.png)
 
@@ -33,6 +37,7 @@ Before handing off a change, run the same deterministic checks used by CI:
 
 ```bash
 npm run verify # production app + library build, lint, browserless QA
+npm run test:consumer # packed library types + clean consumer production build
 npx playwright install chromium # one-time browser download for local E2E
 npm run test:e2e # real-browser keyboard, interaction, and responsive checks
 ```
@@ -90,7 +95,13 @@ two redirects (`/mail`, `/chat`) and a `*` catch-all; the QA harness mounts the 
 
 ### DataGrid — `/employees`
 
-TanStack Table v8 + TanStack Virtual wrapped around HeroUI primitives:
+The `/employees` page is a fixture-backed example built with TanStack Table v8 + TanStack Virtual.
+The package now exposes a generic `DataGrid<TData>` renderer that accepts a consumer-configured
+TanStack `Table<TData>` instance; the employee-specific columns, filters, actions, and data remain in
+the app adapter (`src/components/employee-directory-grid.tsx`). See [`docs/COMPONENTS.md`](docs/COMPONENTS.md)
+for the current prototype API.
+
+The example supports:
 
 - sorting, global search, department/status filters, column visibility
 - **column pinning** (left: select + Worker ID, right: Actions) with sticky offsets from column sizes
@@ -183,7 +194,8 @@ src/
   qa-entry.tsx                 test-only mount harness (never in the app bundle)
   components/
     app-shell.tsx              sidebar + topbar + mobile drawer
-    data-grid.tsx              TanStack Table + Virtual
+    data-grid.tsx              public TanStack Table renderer + Virtual
+    employee-directory-grid.tsx fixture-backed demo adapter and actions
     sheet.tsx                  snap points, drag-to-dismiss, nesting
     command-palette.tsx        ⌘K palette
     charts/                    shared frame + 9 chart types

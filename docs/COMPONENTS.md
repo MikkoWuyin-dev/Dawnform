@@ -1,8 +1,10 @@
 # Dawnform component API
 
-Dawnform is both a workspace demo and an evolving reusable UI kit. This guide documents the
-supported package entry point (`src/lib/index.ts`), the initial prop contracts, expected states, and
-copy-ready examples. Pages and fixture-bound application flows are intentionally not exported.
+Dawnform is an evolving, React-first UI kit for workspace and admin applications, accompanied by a
+workspace demo. This guide documents the current package entry point (`src/lib/index.ts`), component
+contracts, expected states, and copy-ready examples. The public API is an early 0.x subset; see the
+[product scope and API inventory](PRODUCT-SCOPE.md) for the intended direction and candidates.
+Pages and fixture-bound application flows are intentionally not exported.
 
 ## Install, build, and import
 
@@ -35,6 +37,90 @@ unstyled. The package build emits `dist/library/index.js`, `dist/library/styles.
 under `dist/types/` (`npm run build:lib`).
 
 ## Components and contracts
+
+### `DataGrid<TData>`
+
+A responsive, virtualized visual renderer for a consumer-configured TanStack Table instance. The
+consumer owns the row model, columns and `cell` renderers, state, filtering, selection, sorting, and
+other enabled table features; Dawnform renders accessible headers and rows, sticky pinned columns,
+the scroll region, and an optional empty state. This initial API is intentionally TanStack-shaped and
+is a public prototype, not yet a fully batteries-included table builder.
+
+Required props: `table: Table<TData>` from `@tanstack/react-table` and `ariaLabel: string`. Optional
+props: `emptyState` (defaults to “No rows to display.”), `maxBodyHeight` (default `560` px),
+`rowHeight` (default `56` px), `overscan` (default `8` rows), and `className` for the scroll region.
+Sorting, filtering, selection, column visibility, grouping, pagination, and pinning are configured on the table instance; provide the corresponding TanStack row models and state handlers for the features you use. The renderer renders TanStack's header groups and current row model. Client-side and manual/server-driven pagination are therefore consumer-owned; DataGrid does not fetch data, add pagination controls, or define selection UX. Supply an empty-state-aware page model if the active page has no rows.
+
+```tsx
+import { useMemo } from "react";
+import { DataGrid } from "dawnform";
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+} from "@tanstack/react-table";
+
+type Task = { id: string; title: string; owner: string };
+const data: Task[] = [
+  { id: "task-1", title: "Review navigation", owner: "Mina" },
+  { id: "task-2", title: "Document the API", owner: "Leo" },
+];
+
+function TaskGrid({ onOpenTask }: { onOpenTask: (task: Task) => void }) {
+  const columns = useMemo<ColumnDef<Task, unknown>[]>(() => [
+    { accessorKey: "title", header: "Task" },
+    { accessorKey: "owner", header: "Owner" },
+    {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => (
+        <button type="button" onClick={() => onOpenTask(row.original)}>Open</button>
+      ),
+    },
+  ], [onOpenTask]);
+  const table = useReactTable({
+    data,
+    columns,
+    getRowId: (task) => task.id,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
+
+  return <DataGrid table={table} ariaLabel="Tasks" maxBodyHeight={480} />;
+}
+```
+
+`DataGrid` provides a keyboard-focusable scroll region, a mobile horizontal-scroll instruction linked
+to the region, table/row/cell semantics, and sortable-header state. Consumer column definitions are
+responsible for accessible labels and appropriate cell content. For the employee-directory example,
+see `src/components/employee-directory-grid.tsx`; the generic renderer itself imports no fixture data
+or app stores.
+
+### `Field`
+
+`Field` composes a visible label, optional help and validation text, and render-prop control attributes. Props are `label`, render-prop `children`, optional `id`, `description`, `error`, `required`, and `className`. Apply the supplied attributes to the actual input/select/textarea; Dawnform does not replace HeroUI form controls.
+
+```tsx
+<Field label="Work email" description="Used for account updates." required error={emailError}>
+  {(control) => <input {...control} type="email" autoComplete="email" />}
+</Field>
+```
+
+When present, error text is associated using `aria-describedby`, and the control receives `aria-invalid`. Help and error ids are combined. Use a visible error string; do not rely on color or the required asterisk alone.
+
+### `Notice`
+
+Persistent inline feedback with `variant="info" | "success" | "warning" | "danger"`, required `title`, optional children and `className`. It uses `role="status"` for routine updates and `role="alert"` for danger. Avoid using persistent notices as a substitute for transient toast behavior.
+
+### `WorkspaceLayout`
+
+Route-agnostic composition frame with optional `sidebar`, `mobileNavigation`, `header`, required `children`, and optional `sidebarLabel`, `className`, and `minHeight`. Slots own their navigation and actions; no app routes or stores are included. Sidebar is shown at large breakpoints and `mobileNavigation` uses a native disclosure on narrow viewports.
+
+### `CommandMenu`
+
+Controlled, app-agnostic command chooser. Provide `open`, `onOpenChange`, and `items` (`id`, `label`, `onSelect`, optional `group`, `description`, `keywords`, `icon`, and `disabled`). Optional `label`, `placeholder`, and `emptyMessage` customize the dialog. It supports text filtering, arrow-key navigation, Enter activation, Escape/backdrop dismissal, and focus return. This package API is separate from the demo's route/store-specific palette.
 
 ### `Sheet`
 
@@ -186,13 +272,16 @@ Accessible naming, focus, keyboard, state semantics, reduced motion, and contras
 specified in [`ACCESSIBILITY.md`](ACCESSIBILITY.md). Automated checks:
 
 ```bash
-npm run qa       # route/ARIA checks, axe, tokens, and jsdom interaction assertions
-npm run test:e2e # real-browser keyboard, focus, and responsive behavior
+npm run qa            # route/ARIA checks, axe, tokens, and jsdom interaction assertions
+npm run test:consumer # clean package install, declaration check, core SSR smoke, consumer Vite build
+npm run test:e2e      # real-browser keyboard, focus, and responsive behavior
 ```
 
 ## API boundary and stability
 
-The package API is an initial, evolving 0.x surface; breaking changes may occur before 1.0. App shell,
-DataGrid, CRM/Mail/Chat modules, stores, demo routes, and fixture datasets are excluded because they
-are coupled to application state, local-only actions, or demo data. A component belongs in the
-public entry only when its props and behavior are reusable without importing a demo page or store.
+The package API is an initial, evolving 0.x surface; breaking changes may occur before 1.0. The
+employee-directory adapter, app shell, CRM/Mail/Chat modules, stores, demo routes, and fixture
+datasets remain outside the public API because they are coupled to application state, local-only
+actions, or demo data. The generic `DataGrid` renderer is public, but its current API requires a
+TanStack table instance and is still a prototype. A component belongs in the public entry only when
+its props and behavior are reusable without importing a demo page or store.

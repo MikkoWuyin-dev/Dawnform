@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 const external = [
   "react",
+  "react/jsx-runtime",
+  "react/jsx-dev-runtime",
   "react-dom",
   "react-dom/client",
   "@heroui/react",

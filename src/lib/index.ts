@@ -1,9 +1,14 @@
 /**
  * Public Dawnform component API.
- * Import `@dawnform/ui/styles.css` once in your application entry point.
+ * Import `dawnform/styles.css` once in your application entry point.
  */
 import "../index.css";
+export { DataGrid, type DataGridProps } from "../components/data-grid";
 export { Sheet, type SheetProps } from "../components/sheet";
+export { Field, type FieldProps, type FieldControlProps } from "../components/field";
+export { Notice, type NoticeProps, type NoticeVariant } from "../components/notice";
+export { WorkspaceLayout, type WorkspaceLayoutProps } from "../components/workspace-layout";
+export { CommandMenu, type CommandMenuItem, type CommandMenuProps } from "../components/command-menu";
 export { Segmented, type SegmentedOption } from "../components/segmented";
 export {
   Delta,

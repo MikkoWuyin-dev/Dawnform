@@ -1,4 +1,4 @@
-import { DataGrid } from "../components/data-grid";
+import { EmployeeDirectoryGrid } from "../components/employee-directory-grid";
 
 export default function EmployeesPage() {
   return (
@@ -11,7 +11,7 @@ export default function EmployeesPage() {
           </p>
         </div>
       </div>
-      <DataGrid />
+      <EmployeeDirectoryGrid />
     </div>
   );
 }

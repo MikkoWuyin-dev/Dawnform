@@ -21,6 +21,15 @@ server.stdout.on("data", (chunk) => { serverLogs += chunk.toString(); });
 server.stderr.on("data", (chunk) => { serverLogs += chunk.toString(); });
 let browser;
 
+async function assertMinimumTarget(locator, label, minimum = 24) {
+  const size = await locator.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  assert.ok(size.width >= minimum && size.height >= minimum,
+    `${label} target should be at least ${minimum}×${minimum}px; got ${size.width}×${size.height}px`);
+}
+
 async function waitForServer() {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
@@ -39,7 +48,9 @@ async function waitForServer() {
 try {
   await waitForServer();
   try {
-    browser = await chromium.launch({ headless: true });
+    const executablePath = process.env.PW_CHROMIUM_PATH;
+    const args = process.env.PW_CHROMIUM_ARGS ? JSON.parse(process.env.PW_CHROMIUM_ARGS) : undefined;
+    browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), ...(args ? { args } : {}) });
   } catch (error) {
     throw new Error(
       `Could not launch Chromium. Install the repo's pinned Playwright browser with ` +
@@ -115,25 +126,85 @@ try {
     }
   }
 
-  // Confirm keyboard focus has a visible browser-computed indicator.
+  // The generic DataGrid is used by the employee directory; verify the public renderer still
+  // exposes sorting and keeps the 240-row fixture virtualized.
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-  await page.keyboard.press("Tab");
-  const focusStyle = await page.evaluate(() => {
-    const el = document.activeElement;
-    const style = getComputedStyle(el);
-    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, boxShadow: style.boxShadow };
-  });
-  assert.ok(focusStyle.outlineStyle !== "none" && focusStyle.outlineWidth !== "0px" || focusStyle.boxShadow !== "none",
-    `keyboard focus should have a visible outline or shadow; got ${JSON.stringify(focusStyle)}`);
+  await page.goto(`${baseURL}/employees`, { waitUntil: "networkidle" });
+  const employeeGrid = page.getByRole("table", { name: "Employee directory" });
+  const employeeRows = employeeGrid.getByRole("row");
+  const firstEmployeeBefore = await employeeRows.nth(1).innerText();
+  await page.getByRole("button", { name: "Sort by Member" }).click();
+  const firstEmployeeAfter = await employeeRows.nth(1).innerText();
+  assert.notEqual(firstEmployeeAfter, firstEmployeeBefore, "generic DataGrid header should sort the supplied table model");
+  assert.ok(await employeeRows.count() < 40, "employee rows should remain virtualized rather than rendering all 240 rows");
+
+  // The employee grid and orders table intentionally retain wide columns on phones.
+  // Make the horizontal-scroll affordance visible and expose a keyboard-reachable scroller.
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of ["/employees", "/orders"]) {
+      await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
+      const hint = page.getByText("Swipe or scroll to see all columns", { exact: true });
+      assert.equal(await hint.isVisible(), true, `${route} should show a mobile horizontal-scroll cue at ${width}px`);
+
+      const scroller = route === "/employees"
+        ? page.getByRole("table", { name: "Employee directory" })
+        : page.locator('[data-slot="table-scroll-container"]');
+      const metrics = await scroller.evaluate((el) => ({
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        tabIndex: el.tabIndex,
+        describedBy: el.getAttribute("aria-describedby"),
+        describedText: (el.getAttribute("aria-describedby") ?? "")
+          .split(/\\s+/)
+          .map((id) => document.getElementById(id)?.textContent.trim() ?? "")
+          .join(" "),
+      }));
+      assert.ok(metrics.scrollWidth > metrics.clientWidth, `${route} table should be horizontally scrollable at ${width}px`);
+      assert.equal(metrics.tabIndex, 0, `${route} table scroller should be keyboard reachable`);
+      assert.equal(metrics.describedText, "Swipe or scroll to see all columns",
+        `${route} scroller should reference its scroll instruction (id: ${metrics.describedBy})`);
+      await scroller.focus();
+      assert.equal(await scroller.evaluate((el) => el === document.activeElement), true, `${route} scroller should accept keyboard focus`);
+      await scroller.evaluate((el) => { el.scrollLeft = 100; });
+      assert.ok(await scroller.evaluate((el) => el.scrollLeft > 0), `${route} table should respond to horizontal scrolling`);
+    }
+  }
+
+  // Check a computed focus indicator across all supported skins and color modes. This is an
+  // automated presence check; it does not replace visual contrast review in a real browser.
+  for (const skin of ["default", "glass", "mauve", "brutalism"]) {
+    for (const theme of ["light", "dark"]) {
+      await page.setViewportSize({ width: 1440, height: 960 });
+      await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+      await page.evaluate(({ skin, theme }) => {
+        document.documentElement.dataset.skin = skin;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      }, { skin, theme });
+      await page.keyboard.press("Tab");
+      const focusStyle = await page.evaluate(() => {
+        const style = getComputedStyle(document.activeElement);
+        return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, boxShadow: style.boxShadow };
+      });
+      assert.ok(focusStyle.outlineStyle !== "none" && focusStyle.outlineWidth !== "0px" || focusStyle.boxShadow !== "none",
+        `keyboard focus should have a computed indicator for ${skin}/${theme}; got ${JSON.stringify(focusStyle)}`);
+    }
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${baseURL}/mail/inbox`, { waitUntil: "networkidle" });
+  await assertMinimumTarget(page.getByRole("button", { name: "Compose new message" }), "Inbox Compose");
   await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
   const menuTrigger = page.getByRole("button", { name: "Open menu" });
+  await assertMinimumTarget(menuTrigger, "Mobile navigation trigger");
   await menuTrigger.click();
   const menu = page.getByRole("dialog", { name: "Navigation" });
   await menu.waitFor({ state: "visible" });
   const focusableSelector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
   const focusables = menu.locator(focusableSelector).filter({ visible: true });
+  const logOutButton = menu.getByRole("button", { name: "Log out" });
+  await assertMinimumTarget(logOutButton, "Mobile navigation Log out");
   const focusableCount = await focusables.count();
   assert.ok(focusableCount >= 2, "navigation sheet should expose multiple focusable controls");
   await focusables.last().focus();
@@ -173,7 +244,7 @@ try {
   assert.deepEqual(restrictedErrors, [], `theme should work when storage access is denied: ${restrictedErrors.join(" | ")}`);
   await restrictedPage.close();
 
-  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, mobile menu, 360/390/720/1440px layout, focus indicator, and denied-storage theme");
+  console.log("✓ browser regressions passed: keyboard, palette, invite validation, dashboard search, DataGrid sorting/virtualization, mobile table scroll cues, 360/390/720/1440px layout, focus indicator, and denied-storage theme");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");

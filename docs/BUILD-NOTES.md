@@ -36,10 +36,12 @@ copy or assets are reproduced.
 | Capability | Implementation |
 | --- | --- |
 | Design-system skins (Glass / Mauve / Brutalism) | `[data-skin]` token blocks in `src/index.css` |
-| DataGrid — pinning, sorting, virtualization, bulk actions | TanStack Table v8 + Virtual over HeroUI primitives |
+| Generic `DataGrid` renderer — sorting headers, pinning, virtualized rows, scroll affordance | `src/components/data-grid.tsx`; consumes a typed TanStack `Table<TData>` instance |
+| Employee directory example — filters, selection, bulk actions, CSV | `src/components/employee-directory-grid.tsx`; demo adapter over the generic renderer |
 | Command palette (⌘K) | `src/components/command-palette.tsx` |
 | 9-chart suite (Area, Bar, Line, Donut, Radar, Radial, Scatter, Composed, Treemap) | Recharts behind a shared tooltip/legend/KPI chrome |
 | Sheet — snap points, drag-to-dismiss, nesting | `src/components/sheet.tsx` + order detail/refund demo on `/orders` |
+| Field / Notice / WorkspaceLayout / CommandMenu | Consumer-configurable field composition, status feedback, slot-based responsive frame, and app-agnostic command registry; exported from `src/lib/index.ts` |
 
 ## Mail implementation
 
@@ -94,6 +96,7 @@ console errors, alongside `mailtest`, `gridtest`, `cmdtest` and `sheettest`.
 |---|---|
 | `npm run verify` | `npm run build` + lint + strict browserless QA |
 | `npm run build` | TypeScript build + Vite app bundle + reusable component library/types/CSS |
+| `npm run test:consumer` | Clean packed-package install, TypeScript API/declarations, core component server-render smoke, and consumer production Vite build |
 | `npm run lint` | oxlint over `src` and `scripts` (0 errors; current warnings are noted in `AUDIT-STATUS.md`) |
 | `npm run qa` | jsdom route render, axe-core accessibility, keyboard and interaction checks, contrast audit (21 routes, 38 behavior checks) |
 | `npm run test:e2e` | Real-browser keyboard, focus, interaction, and responsive smoke checks; install Playwright Chromium first |
