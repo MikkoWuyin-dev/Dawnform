@@ -1,10 +1,22 @@
 # Changelog
 
-Published releases of `@mikkowuyin-dev/dawnform` (GitHub Packages, dist-tag `latest`). A published
-version number is permanent, so every release needs a version bump before the next publish.
+Published releases of `@mikkowuyin-dev/dawnform` (dist-tag `latest`): on the public npm registry
+from 0.2.2, on GitHub Packages for 0.2.0 and 0.2.1. A published version number is permanent, so
+every release needs a version bump before the next publish.
 
 Numbers in these entries are measured, not estimated: tarball size and file count from
 `npm pack`, install footprint from the packed-consumer test.
+
+## 0.2.2 — 29 November 2026
+
+Registry move. No code changes from 0.2.1.
+
+**Changed**
+
+- Published to the public npm registry (npmjs.com) instead of GitHub Packages, with npm provenance.
+  Installing needs no `.npmrc` and no token. 0.2.0 and 0.2.1 stay on GitHub Packages.
+- The publish workflow uses the repository secret `NPM_TOKEN`, an npm granular token with publish
+  rights to the `@mikkowuyin-dev` scope only.
 
 ## 0.2.1 — 28 November 2026
 

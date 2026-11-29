@@ -114,7 +114,7 @@ The Playwright suites require a local Chromium (`npx playwright install chromium
 
 | Mode | What it does | Needs |
 | --- | --- | --- |
-| `publish` | Builds on the runner and uploads to GitHub Packages with the workflow's `GITHUB_TOKEN` | nothing — no personal token |
+| `publish` | Builds on the runner and uploads to npmjs.com with provenance | the repository secret `NPM_TOKEN` (npm granular token, publish rights to `@mikkowuyin-dev` only) |
 | `pack` | Builds on the runner and attaches the `.tgz` to the run (kept 7 days) | a token only at the moment someone publishes the file by hand |
 
 Both modes run `npm ci` and the packed-consumer smoke first, and both stop if the version in `package.json` is already published — a version number can never be reused, so a re-publish means bumping the version.

@@ -5,7 +5,7 @@ name: Publish package
 # Two modes, because this package cannot be built on every machine (TypeScript 7
 # ships a native compiler with no Android build, so it cannot be built on a
 # phone in Termux):
-#   publish — build on the runner and publish straight to GitHub Packages.
+#   publish — build on the runner and publish straight to the public npm registry.
 #   pack    — build on the runner and upload the packed .tgz as an artifact, so
 #             it can be published by hand afterwards (`npm publish ./file.tgz`
 #             skips lifecycle scripts, so no toolchain is needed to do that).
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "publish = upload to GitHub Packages; pack = build a downloadable .tgz only"
+        description: "publish = upload to npmjs.com; pack = build a downloadable .tgz only"
         type: choice
         options: [pack, publish]
         default: pack
@@ -29,7 +29,9 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  # Lets npm sign a provenance statement: a public record linking each
+  # published version to this repository and this workflow run.
+  id-token: write
   # Read-only: needed to confirm the Quality gates run for this commit passed.
   actions: read
 
@@ -43,7 +45,8 @@ jobs:
     timeout-minutes: 20
     if: github.ref == 'refs/heads/main'
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # An npm granular token with publish rights to @mikkowuyin-dev only.
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Refuse to run anywhere but main
         run: |
@@ -83,10 +86,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          # Only the package's own scope is pointed at GitHub Packages; every
-          # other dependency still comes from the public npm registry.
-          scope: "@mikkowuyin-dev"
+          registry-url: https://registry.npmjs.org
 
       # Fail in seconds, not minutes: a version number can never be reused, so
       # confirm this one is still free before installing or building anything.
@@ -96,7 +96,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           echo "Local version: $version"
           if out=$(npm view "@mikkowuyin-dev/dawnform@$version" version \
-              --registry=https://npm.pkg.github.com 2>&1); then
+              --registry=https://registry.npmjs.org 2>&1); then
             echo "::error::$version is already published and a version number can never be reused. Bump the version first."
             exit 1
           fi
@@ -132,9 +132,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      - name: Publish to GitHub Packages (publish mode)
+      - name: Publish to npmjs.com (publish mode)
         if: inputs.mode == 'publish'
-        run: npm publish --tag "${{ inputs.dist_tag }}"
+        run: npm publish --provenance --access public --tag "${{ inputs.dist_tag }}"
 
       - name: Summary
         run: |
@@ -143,13 +143,13 @@ jobs:
               echo "### Published \`@mikkowuyin-dev/dawnform@$VERSION\`"
               echo
               echo "- dist-tag: \`${{ inputs.dist_tag }}\`"
-              echo "- registry: https://npm.pkg.github.com"
-              echo "- Confirm with: \`npm view @mikkowuyin-dev/dawnform@$VERSION --registry=https://npm.pkg.github.com\`"
+              echo "- registry: https://registry.npmjs.org"
+              echo "- Confirm with: \`npm view @mikkowuyin-dev/dawnform@$VERSION\`"
             else
               echo "### Packed \`@mikkowuyin-dev/dawnform@$VERSION\`"
               echo
               echo "The tarball is attached to this run as the artifact \`dawnform-tarball\` (kept 7 days)."
               echo
-              echo "Publish it from any machine with npm: \`npm publish ./mikkowuyin-dev-dawnform-$VERSION.tgz --registry=https://npm.pkg.github.com\` — publishing a tarball does not run lifecycle scripts."
+              echo "Publish it from any machine with npm: \`npm publish ./mikkowuyin-dev-dawnform-$VERSION.tgz --access public\` — publishing a tarball does not run lifecycle scripts."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
