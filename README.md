@@ -51,28 +51,20 @@ Requires Node `^20.19.0` or `>=22.12.0` (Vite 8's engine requirement).
 
 ## Reusable component package
 
-Dawnform's library is `@mikkowuyin-dev/dawnform`, a scoped package published to **GitHub
-Packages**. It has two entry points — `.` for the primitives and `./charts` for the nine-chart suite
+Dawnform's library is `@mikkowuyin-dev/dawnform`, a scoped package published to the public
+**npm registry**. It has two entry points — `.` for the primitives and `./charts` for the nine-chart suite
 — plus a stylesheet shipped as **source CSS**. Fixture-bound pages and app-specific stateful
 components stay out of the package API. The 0.x API is still evolving, so pin the version. Use
-**0.2.1 or later**: 0.2.0 shipped chart styles incomplete (see [`CHANGELOG.md`](CHANGELOG.md)). See
+**0.2.2 or later** from npmjs.com: 0.2.0 and 0.2.1 exist only on GitHub Packages, and 0.2.0 shipped chart styles incomplete (see [`CHANGELOG.md`](CHANGELOG.md)). See
 [`docs/COMPONENTS.md`](docs/COMPONENTS.md) for exports, examples, peer requirements and API
 boundaries, and [`CHANGELOG.md`](CHANGELOG.md) for what each release contains.
 
 ### Installing
 
-The package is scoped to **GitHub Packages**, which needs one `.npmrc` line and a token with
-`read:packages`. Nothing else about the package is hosted privately.
-
-```ini
-# .npmrc
-@mikkowuyin-dev:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+The package is public on **npmjs.com** from 0.2.2. No `.npmrc` and no token are needed.
 
 ```bash
-export NODE_AUTH_TOKEN=...                       # GitHub token with read:packages
-npm install @mikkowuyin-dev/dawnform@0.2.1
+npm install @mikkowuyin-dev/dawnform@0.2.2
 npm install react@^19.0.0 react-dom@^19.0.0 @heroui/react@^3.2.8 @heroui/styles@^3.2.8 \
             @tanstack/react-table@^8.21.3 tailwindcss@^4.3.5
 npm install recharts@^3.0.0                      # only if you import from ./charts

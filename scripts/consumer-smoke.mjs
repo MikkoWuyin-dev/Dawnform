@@ -167,8 +167,10 @@ try {
   }
   assert.ok(installedManifest.peerDependenciesMeta?.recharts?.optional === true,
     "recharts should be an optional peer dependency");
-  assert.equal(installedManifest.publishConfig?.registry, "https://npm.pkg.github.com",
-    "publishConfig should point at GitHub Packages");
+  assert.equal(installedManifest.publishConfig?.registry, "https://registry.npmjs.org",
+    "publishConfig should point at the public npm registry");
+  assert.equal(installedManifest.publishConfig?.access, "public",
+    "a scoped package must declare public access or npm publishes it as restricted");
   assert.equal(installedManifest.name, PACKAGE_NAME, "package name should be scoped");
 
   assert.ok(

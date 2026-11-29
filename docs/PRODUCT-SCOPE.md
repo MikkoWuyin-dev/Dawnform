@@ -2,7 +2,7 @@
 
 - **Status:** planning baseline for the full-fledged UI kit direction
 - **Updated:** 28 November 2026
-- **Package status:** `@mikkowuyin-dev/dawnform@0.2.0`, **published** to GitHub Packages on 28 November 2026 under dist-tag `latest`, pre-stable API
+- **Package status:** 0.2.0 and 0.2.1 published to GitHub Packages on 28 November 2026; from 0.2.2 the package publishes to the public npm registry (npmjs.com) under dist-tag `latest`, pre-stable API
 
 This document defines what Dawnform is intended to become, records what is exposed today, and
 separates reusable-kit work from the workspace demo. It is a scope and inventory, not a promise that

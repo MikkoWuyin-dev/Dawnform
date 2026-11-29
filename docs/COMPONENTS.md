@@ -8,25 +8,16 @@ Pages and fixture-bound application flows are intentionally not exported.
 
 ## Install, build, and import
 
-`@mikkowuyin-dev/dawnform` is scoped for **GitHub Packages**, which requires the scope to equal the
-lowercase GitHub owner. Install **0.2.1 or later**: 0.2.0 is published but its chart styles are
-incomplete (see `CHANGELOG.md`). The
-steps below are what a consuming app needs.
+`@mikkowuyin-dev/dawnform` is public on **npmjs.com** from 0.2.2; the scope is the npm user
+`mikkowuyin-dev`. Install **0.2.2 or later**. Earlier versions exist only on GitHub Packages, and
+0.2.0's chart styles are incomplete (see `CHANGELOG.md`). The steps below are what a consuming app
+needs.
 
-### Installing from GitHub Packages
+### Installing
 
-The consuming app needs an `.npmrc` line mapping the scope to GitHub's registry, and a GitHub token
-with `read:packages` supplied through an environment variable. Never commit a real token, and never
-commit an `.npmrc` that contains one.
-
-```ini
-# .npmrc
-@mikkowuyin-dev:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+No `.npmrc` and no token are needed.
 
 ```bash
-export NODE_AUTH_TOKEN=...   # GitHub token with read:packages
 npm install @mikkowuyin-dev/dawnform
 ```
 
