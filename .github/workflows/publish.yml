@@ -132,14 +132,38 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      # Output is teed so the Summary step can show it even when this fails:
+      # a failed publish is the one place a human needs the actual npm message,
+      # and pipefail keeps the step's own exit status honest.
       - name: Publish to npmjs.com (publish mode)
         if: inputs.mode == 'publish'
-        run: npm publish --provenance --access public --tag "${{ inputs.dist_tag }}"
+        run: |
+          set -o pipefail
+          npm publish --provenance --access public --tag "${{ inputs.dist_tag }}" \
+            2>&1 | tee "$RUNNER_TEMP/publish.log"
 
+      # always(), so a failed run still explains itself in the one place people look.
       - name: Summary
+        if: always()
         run: |
           {
-            if [ "${{ inputs.mode }}" = "publish" ]; then
+            if [ "${{ inputs.mode }}" = "publish" ] && [ "${{ job.status }}" != "success" ]; then
+              echo "### Publish failed: \`@mikkowuyin-dev/dawnform@$VERSION\` was not published"
+              echo
+              echo "The version number is still free — fix the cause and dispatch again."
+              echo
+              echo "| Symptom in the output below | Likely cause |"
+              echo "| --- | --- |"
+              echo "| \`E403\` / \`E401\` | \`NPM_TOKEN\` missing, expired, or lacks publish rights to the \`@mikkowuyin-dev\` scope |"
+              echo "| \`E422\` / \`cannot publish over\` | the version appeared between the guard check and the publish |"
+              echo "| \`E429\` / \`rate limit\` | registry throttling — wait and retry |"
+              echo "| \`EPUBLISHCONFLICT\` | same as \`E422\` |"
+              echo "| provenance / \`id-token\` | the workflow's \`id-token: write\` or repository provenance setting |"
+              echo
+              echo '```'
+              tail -n 40 "$RUNNER_TEMP/publish.log" 2>/dev/null || echo "(no npm output captured)"
+              echo '```'
+            elif [ "${{ inputs.mode }}" = "publish" ]; then
               echo "### Published \`@mikkowuyin-dev/dawnform@$VERSION\`"
               echo
               echo "- dist-tag: \`${{ inputs.dist_tag }}\`"

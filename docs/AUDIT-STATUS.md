@@ -1,8 +1,8 @@
 # Current audit status
 
-**Status date:** 28 November 2026
-**Codebase:** `main` at `535d782` (PR #9 and PR #10 merged).
-**Package:** `@mikkowuyin-dev/dawnform` — 0.2.0 and 0.2.1 on GitHub Packages (28 November 2026); from 0.2.2, the public npm registry.
+**Status date:** 29 November 2026
+**Codebase:** `main` at `ec2f30f` (last review; PRs #9–#13 merged).
+**Package:** `@mikkowuyin-dev/dawnform@0.2.2` — 0.2.0 and 0.2.1 on GitHub Packages, 0.2.2 on the public npm registry. All three carry annotated tags and a `CHANGELOG.md` entry.
 
 > This is the current issue/status index. The dated UX and QA reports below are historical snapshots:
 > their measurements and branch references describe the code as it existed on 26 November, not this
@@ -30,7 +30,7 @@
 
 | Item | Status / why it remains open | Next evidence needed |
 | --- | --- | --- |
-| Package publication | **Pass:** `0.2.0` is live on `https://npm.pkg.github.com` under dist-tag `latest`, published by the dispatch-only [Publish package run #46160522084](https://github.com/MikkoWuyin-dev/Dawnform/actions/runs/46160522084) from `main` at `535d782` in `publish` mode, with every guard step and the packed-consumer smoke green. `0.2.0` is now frozen; no changelog, git tag or owner record exists yet. | `.github/workflows/publish.yml`; `npm view @mikkowuyin-dev/dawnform@0.2.0 --registry=https://npm.pkg.github.com` |
+| Package publication | **Pass: three versions live and tagged.** `0.2.0` (`535d782`) and `0.2.1` (`5940a42`) on `https://npm.pkg.github.com`; `0.2.2` (`ec2f30f`), public, on `https://registry.npmjs.org` with provenance. Each has an annotated tag (`v0.2.0`, `v0.2.1`, `v0.2.2`) and a `CHANGELOG.md` entry, and each is frozen. The dispatch-only workflow refuses to run off `main`, without the confirmation word, when that exact commit's Quality gates run is not green, or when the version already exists — and it prints the publish output in the job summary when a publish fails. Published bytes equal built bytes: the `0.2.2` tarball's `index.js`, `charts.js` and `styles.css` hash identically to `main`'s build. | `.github/workflows/publish.yml`; `npm view @mikkowuyin-dev/dawnform version dist-tags.latest`; `git ls-remote --tags origin` |
 | Consumer token scope | **Closed by 0.2.2:** the package moved to the public npm registry, so consumers need no `.npmrc` and no token. | `npm view @mikkowuyin-dev/dawnform` after the 0.2.2 publish |
 | E2E flake | **Unexplained, not reproduced:** one hosted run of PR #8 failed inside `npm run test:e2e` after 29 s; the same commit passed on re-run, and four consecutive local runs passed. The failing log was unreadable from the authoring sandbox (log blob host blocked) and the job API exposes only the exit code. | If it recurs: raise the 30 s dev-server readiness wait, or add a single step-level retry. Both are gate-neutral. |
 | Curated screenshots in the repo | **Open:** the Task 2 before/after captures exist only as local artifacts and are not committed. | Decide whether `docs/shots/` should hold curated captures. |

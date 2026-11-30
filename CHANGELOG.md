@@ -9,6 +9,8 @@ Numbers in these entries are measured, not estimated: tarball size and file coun
 
 ## 0.2.2 — 29 November 2026
 
+Tagged `v0.2.2` at `ec2f30f`, published by Publish package run 46303271257.
+
 Registry move. No code changes from 0.2.1.
 
 **Changed**
@@ -19,6 +21,8 @@ Registry move. No code changes from 0.2.1.
   rights to the `@mikkowuyin-dev` scope only.
 
 ## 0.2.1 — 28 November 2026
+
+Tagged `v0.2.1` at `5940a42`, published by Publish package run 46180196172.
 
 Fix release. **Do not use 0.2.0 with `./charts`.**
 
